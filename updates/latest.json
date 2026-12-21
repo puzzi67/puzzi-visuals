@@ -1,0 +1,23 @@
+{
+  "mods": [
+    {
+      "name": "puzzi-visuals.jar",
+      "prefix": "puzzi-visuals",
+      "version": "1.13.0",
+      "file": "puzzi-visuals-1.13.0.jar",
+      "sha1": "c9b8890579e01d93abdcb304a99aacecbe5ba550"
+    },
+    {
+      "name": "fabric-api.jar",
+      "prefix": "fabric-api",
+      "version": "0.141.7",
+      "file": "fabric-api-0.141.7+1.21.11.jar",
+      "sha1": "e5805026aba354802b6117cc69ec483650909a73"
+    }
+  ],
+  "launcher": {
+    "version": "1.1.0",
+    "file": "puzzi-launcher-1.1.0.jar",
+    "sha1": "66da3d024c5c32c885187422341b623376700b72"
+  }
+}
