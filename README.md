@@ -2,6 +2,10 @@
 
 Визуальный мод для Minecraft 1.21.11 (Fabric) и PUZZI Launcher.
 
+## Установка
+
+Скачай [PUZZI-Launcher-Setup.exe](https://github.com/puzzi67/puzzi-visuals/raw/main/download/PUZZI-Launcher-Setup.exe), запусти и жми «Далее» — лаунчер встанет в `%LOCALAPPDATA%\Programs\PUZZI Launcher`, ярлык появится на рабочем столе и в «Пуске». Удалить: «Параметры → Приложения».
+
 ## Обновления
 
 Лаунчер (1.1.0+) сам берёт обновления отсюда — из `updates/latest.json`:
