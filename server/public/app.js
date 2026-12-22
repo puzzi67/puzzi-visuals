@@ -3,7 +3,8 @@ let user = null;
 
 async function call(path, data) {
   try {
-    const r = await fetch(path, data ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) } : {});
+    const signal = AbortSignal.timeout(15000);
+    const r = await fetch(path, data ? { signal, method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) } : { signal });
     const j = await r.json().catch(() => ({}));
     return { ...j, ok: r.ok, status: r.status, error: r.ok ? null : j.error ?? "Сервер не отвечает. Попробуй ещё раз." };
   } catch { return { ok: false, status: 0, error: "Нет связи с сервером. Проверь интернет." }; }
@@ -142,5 +143,6 @@ function puzzle() {
   requestAnimationFrame(frame);
 }
 
-await refresh();
-route();
+// страницу показываем сразу, не дожидаясь сервера; кабинету нужен ответ, кто вошёл
+if (location.pathname.startsWith("/account")) { await refresh(); route(); }
+else { route(); await refresh(); if (user) route(); }
