@@ -3,9 +3,9 @@
     {
       "name": "puzzi-visuals.jar",
       "prefix": "puzzi-visuals",
-      "version": "1.13.18",
-      "file": "puzzi-visuals-1.13.18.jar",
-      "sha1": "3ef5dd58ccac211b3d4943ccf6a2dac2a88563c4"
+      "version": "1.14.0",
+      "file": "puzzi-visuals-1.14.0.jar",
+      "sha1": "9331bf76ee0da83a8ee21a6999a52e44e26aa945"
     },
     {
       "name": "fabric-api.jar",
@@ -16,8 +16,8 @@
     }
   ],
   "launcher": {
-    "version": "1.2.4",
-    "file": "puzzi-launcher-1.2.4.jar",
-    "sha1": "3c593fe799d7dce0a0810195c1556b00581921d8"
+    "version": "1.2.5",
+    "file": "puzzi-launcher-1.2.5.jar",
+    "sha1": "c17f934e747b1f0548344a7bc5984b1922b55815"
   }
 }
