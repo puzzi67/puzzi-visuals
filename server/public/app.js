@@ -27,7 +27,7 @@ const FORMS = {
 let way = null, codeSent = false, secret = null; // secret — ключ из ссылки в письме
 const by = () => (way === "mail" && !conf.mail) || (way === "telegram" && !conf.telegram) || !way ? (conf.mail ? "mail" : conf.telegram ? "telegram" : "code") : way;
 const page = () => location.pathname.replace(/\/+$/, "") || "/";
-const show = (id) => { $$(".view").forEach((v) => (v.hidden = v.id !== id)); document.body.classList.toggle("home", id === "home"); };
+const show = (id) => { $$(".view").forEach((v) => (v.hidden = v.id !== id)); document.body.classList.toggle("inner", id !== "home"); };
 
 function go(path, replace) {
   history[replace ? "replaceState" : "pushState"]({}, "", path);
