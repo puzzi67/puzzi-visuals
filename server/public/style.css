@@ -81,12 +81,13 @@ section>h2{font-size:clamp(27px,3.600vw,42px)}
 .cos{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 28px 28px;margin-top:auto}
 .cos img{display:block;width:100%;height:auto;aspect-ratio:1.300;object-fit:cover;border-radius:16px;background:#000}
 
-.ba{position:relative;--x:62%;border-radius:26px;overflow:hidden;border:1px solid var(--line);touch-action:pan-y}
+.ba{position:relative;--x:62%;border-radius:26px;overflow:hidden;border:1px solid var(--line);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ba *{pointer-events:none}
 .ba img{display:block;width:100%;height:auto}
 .ba .top{position:absolute;inset:0;height:100%;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
 .ba i{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
 .ba i::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;translate:-50% -50%;border-radius:50%;background:#fff url(/arrows.svg) center/24px no-repeat}
-.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
 .ba:has(:focus-visible){outline:2px solid var(--txt);outline-offset:3px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:18px 0 0;padding:26px;border:1px solid var(--line);border-radius:26px;background:var(--card);text-align:center}
 .stats dt{color:var(--sub);font-size:15px}.stats dd{margin:6px 0 0;font-size:28px;font-weight:600}

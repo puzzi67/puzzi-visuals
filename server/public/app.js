@@ -153,7 +153,19 @@ $$("[data-tab]").forEach((b) => (b.onclick = () => {
 }));
 $(".mod").addEventListener("change", count);
 count();
-$("#ba input").oninput = (e) => $("#ba").style.setProperty("--x", e.target.value + "%");
+// ползунок «до/после»: тянем за любое место картинки (в Safari родной range слушается только своей кнопки)
+{
+  const ba = $("#ba"), range = $("#ba input");
+  const show = (v) => ba.style.setProperty("--x", v + "%");
+  const at = (e) => { const r = ba.getBoundingClientRect(); range.value = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); show(range.value); };
+  let from = null;
+  range.oninput = () => show(range.value);
+  ba.onpointerdown = (e) => { if (e.button) return; from = e.clientX; ba.setPointerCapture(e.pointerId); };
+  // вертикальный жест остаётся прокруткой страницы, поэтому ждём сдвига вбок
+  ba.onpointermove = (e) => { if (from === null) return; if (from === true || Math.abs(e.clientX - from) > 3) { from = true; at(e); } };
+  ba.onpointerup = ba.onpointercancel = () => { from = null; };
+  ba.onclick = at;
+}
 
 // ---------- проверка «не робот» (Cloudflare Turnstile), только если включена ----------
 let human = "", widget = null, loading = null;
