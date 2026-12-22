@@ -3,9 +3,9 @@
     {
       "name": "puzzi-visuals.jar",
       "prefix": "puzzi-visuals",
-      "version": "1.14.1",
-      "file": "puzzi-visuals-1.14.1.jar",
-      "sha1": "5ed9f0555c28a0ca45d2dc5a6ef2bf886452031b"
+      "version": "1.14.2",
+      "file": "puzzi-visuals-1.14.2.jar",
+      "sha1": "9ece20ed14f98f42867a192a0d88aa847ef9c994"
     },
     {
       "name": "fabric-api.jar",
