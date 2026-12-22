@@ -52,9 +52,9 @@ export class Room extends DurableObject {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const { pathname } = new URL(req.url);
-    if (pathname.startsWith("/api/")) return api(req, env, pathname);
+    if (pathname.startsWith("/api/")) return api(req, env, pathname, ctx);
     if (req.method !== "POST" || pathname !== "/") return env.ASSETS.fetch(req);
     if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return bad(413);
     let d;

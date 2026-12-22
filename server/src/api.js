@@ -1,22 +1,51 @@
+import { deliver, tgOn, tgName, tgUpdate } from "./notify.js";
+
 // HTTP-обёртка над аккаунтами. Сайт входит через HttpOnly-cookie, лаунчер — через заголовок Authorization.
-const COOKIE = "__Host-puzzi", MAX_BODY = 2048;
+const COOKIE = "__Host-puzzi", MAX_BODY = 6144;
 const reply = (status, data, headers = {}) => Response.json(data, { status, headers: { "cache-control": "no-store", ...headers } });
 const cookie = (v, age) => `${COOKIE}=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 
+const KINDS = [/\p{Lu}/u, /\p{Ll}/u, /\p{Nd}/u, /[^\p{L}\p{Nd}]/u];
 const checks = {
   login: (s) => (/^[A-Za-z0-9_]{3,20}$/.test(s) ? null : "Логин: от 3 до 20 символов, только A-Z, 0-9 и _"),
+  name: (s) => (s.trim().length >= 3 && s.length <= 254 ? null : "Введи логин или почту"),
+  email: (s) => (s.length <= 254 && /^[^\s@<>"(),:;\\[\]]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]+$/i.test(s.trim()) ? null : "Проверь адрес почты"),
   password: (s) => (s.length >= 1 && s.length <= 100 ? null : "Введи пароль"),
-  next: (s) => (s.length < 8 ? "Пароль: минимум 8 символов" : s.length > 100 ? "Пароль: максимум 100 символов" : null),
-  code: (s) => (s.length >= 1 && s.length <= 60 ? null : "Введи код восстановления"),
+  next: (s) => (s.length > 100 ? "Пароль: максимум 100 символов" : s.length < 8 || KINDS.filter((k) => k.test(s)).length < 3 ? "Пароль: минимум 8 символов и 3 типа из 4: заглавные, строчные, цифры, знаки" : null),
+  code: (s) => (s.length >= 1 && s.length <= 60 ? null : "Введи код"),
+  key: (s) => (/^[0-9a-f]{64}$/.test(s) ? null : "Ссылка повреждена. Открой её из письма ещё раз."),
 };
+// human — нужна капча; лаунчер эти адреса не вызывает
 const routes = {
-  "/api/register": { need: ["login", "next"], run: (a, d) => a.register({ ...d, password: d.next }) },
-  "/api/login": { need: ["login", "password"], run: (a, d) => a.login(d) },
-  "/api/recover": { need: ["login", "code", "next"], run: (a, d) => a.recover(d) },
+  "/api/register": { need: ["login", "email", "next"], human: true, consent: true, run: (a, d) => a.register({ ...d, password: d.next }) },
+  "/api/login": { need: ["name", "password"], run: (a, d) => a.login(d) },
+  "/api/recover": { need: ["name", "code", "next"], run: (a, d) => a.recover(d) },
+  "/api/forgot": { need: ["name"], human: true, run: (a, d) => a.forgot(d) },
+  "/api/reset": { need: ["key", "next"], run: (a, d) => a.reset(d) },
+  "/api/tgreset": { need: ["name", "code", "next"], run: (a, d) => a.tgReset(d) },
+  "/api/verify": { need: ["key"], run: (a, d) => a.verify(d) },
+  "/api/resend": { need: [], run: (a, d) => a.resend(d) },
+  "/api/email": { need: ["password", "email"], run: (a, d) => a.setEmail(d) },
+  "/api/telegram": { need: [], tg: true, run: (a, d) => a.tgLink(d) },
+  "/api/telegram/off": { need: [], run: (a, d) => a.tgOff(d) },
   "/api/password": { need: ["password", "next"], run: (a, d) => a.change(d) },
   "/api/delete": { need: ["password"], run: (a, d) => a.remove(d), out: true },
   "/api/logout": { need: [], run: (a, d) => a.logout(d.token), out: true },
 };
+const captchaOn = (env) => !!(env.TURNSTILE_SITEKEY && env.TURNSTILE_SECRET);
+const mailOn = (env) => !!(env.BREVO_KEY && env.MAIL_FROM);
+
+async function human(env, answer, req) {
+  if (!captchaOn(env)) return true;
+  if (typeof answer !== "string" || !answer) return false;
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: answer, remoteip: req.headers.get("cf-connecting-ip") ?? undefined }),
+    });
+    return (await r.json()).success === true;
+  } catch (e) { console.error("turnstile", e); return false; }
+}
 
 /** адрес для лимитов: у IPv6 берём /64, иначе один человек получает бесконечно адресов; в базе лежит только хеш */
 async function ipKey(req) {
@@ -29,12 +58,14 @@ async function ipKey(req) {
   return [...new Uint8Array(h)].slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export async function api(req, env, path) {
+export async function api(req, env, path, ctx) {
   const acc = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("all"));
   const bearer = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.get("authorization") ?? "")?.[1];
   const jar = new RegExp(`(?:^|;\\s*)${COOKIE}=([0-9a-f]{64})`).exec(req.headers.get("cookie") ?? "")?.[1];
   const token = bearer ?? jar;
 
+  if (path === "/api/config" && req.method === "GET") return reply(200, { captcha: captchaOn(env) ? env.TURNSTILE_SITEKEY : null, mail: mailOn(env), telegram: tgOn(env) });
+  if (path === "/api/tg" && req.method === "POST") return tgUpdate(req, env, acc);
   if (path === "/api/me" && req.method === "GET") {
     if (!token) return reply(401, { error: "Нужно войти" });
     const { status, ...r } = await acc.me(token);
@@ -56,13 +87,22 @@ export async function api(req, env, path) {
     d = JSON.parse(s);
   } catch { return reply(400, { error: "Плохой запрос" }); }
   const kind = d?.client === "launcher" ? "launcher" : "web", arg = { token, kind, ip: await ipKey(req) };
+  Object.assign(arg, { mail: mailOn(env), tg: tgOn(env), by: d?.by === "telegram" ? "telegram" : "mail" });
+  if (d && typeof d === "object" && d.name === undefined) d.name = d.login; // лаунчер 1.3.0 шлёт login
   for (const f of route.need) {
     if (typeof d?.[f] !== "string") return reply(400, { error: checks[f]("") });
     const e = checks[f](d[f]);
     if (e) return reply(400, { error: e, field: f });
     arg[f] = d[f];
   }
-  const { status, token: fresh, ...r } = await route.run(acc, arg);
+  if (route.consent && d.consent !== true) return reply(400, { error: "Нужно согласие на обработку данных", field: "consent" });
+  if (route.human && !(await human(env, d.captcha, req))) return reply(400, { error: "Подтверди, что ты не робот", field: "captcha" });
+  const bot = route.tg ? await tgName(env, acc, new URL(req.url).origin) : null;
+  if (route.tg && !bot) return reply(503, { error: "Telegram сейчас недоступен" });
+  const { status, token: fresh, send, ...r } = await route.run(acc, arg);
+  // отвечаем, не дожидаясь отправки: иначе по времени видно, есть ли такая почта
+  if (send) ctx.waitUntil(deliver(env, send, new URL(req.url).origin, d.lang));
+  if (bot && r.key) { r.url = `https://t.me/${bot}?start=${r.key}`; delete r.key; }
   if (status !== 200) return reply(status, r);
   if (kind === "launcher") return reply(200, fresh ? { ...r, token: fresh } : r);
   // сайту токен в теле не отдаём: он живёт только в cookie, скриптам недоступен
