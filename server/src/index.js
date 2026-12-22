@@ -1,4 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
+import { api } from "./api.js";
+export { Accounts } from "./accounts.js";
 
 // Кто сейчас играет с PUZZI. Мод раз в 30 секунд шлёт {me, q}: свой хеш и хеши игроков из таба,
 // в ответ получает {on}: кто из q тоже с PUZZI. Без отметки игрок забывается через 90 секунд.
@@ -51,7 +53,9 @@ export class Room extends DurableObject {
 
 export default {
   async fetch(req, env) {
-    if (req.method !== "POST") return new Response("PUZZI presence: ok");
+    const { pathname } = new URL(req.url);
+    if (pathname.startsWith("/api/")) return api(req, env, pathname);
+    if (req.method !== "POST" || pathname !== "/") return env.ASSETS.fetch(req);
     if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return bad(413);
     let d;
     try {

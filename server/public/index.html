@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PUZZI Visuals</title>
+<meta name="description" content="Визуалы для Minecraft 1.21.11 и лаунчер PUZZI: эффекты, косметика, интерфейс.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="/icon.svg">
+<link rel="preload" href="/font/title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/" data-go><img src="/icon.svg" alt="" width="30" height="30"><span>PUZZI</span></a>
+  <nav>
+    <a href="/#look" class="wide">Эффекты</a>
+    <a href="/#start" class="wide">Как начать</a>
+    <a href="/login" data-go class="btn small out" data-guest>Войти</a>
+    <a href="/account" data-go class="btn small out" data-user hidden></a>
+  </nav>
+</header>
+
+<main id="home" class="view" hidden>
+  <section class="hero">
+    <div>
+      <h1>PUZZI Visuals</h1>
+      <p class="lead">Визуалы, косметика и свой интерфейс для Minecraft 1.21.11. Лаунчер сам ставит игру, мод и обновления.</p>
+      <div class="row">
+        <a class="btn" href="/register" data-go data-guest>Создать аккаунт</a>
+        <a class="btn" href="/account" data-go data-user hidden>Мой аккаунт</a>
+        <a class="btn out" href="https://github.com/puzzi67/puzzi-visuals/raw/main/download/PUZZI-Launcher-Setup.exe">Скачать для Windows</a>
+      </div>
+      <p class="hint">Бесплатно. Лаунчер скачивается без входа, для игры нужен аккаунт.</p>
+    </div>
+    <canvas id="puzzle" width="720" height="720" aria-hidden="true"></canvas>
+  </section>
+
+  <section id="look">
+    <h2>Так это выглядит в игре</h2>
+    <div class="shots">
+      <figure class="a"><img src="/img/neon.webp" alt="Фиолетовый неоновый контур вокруг мобов ночью" loading="lazy" width="1000" height="600"><figcaption>Neon Outline: контур меняет цвет при ударе</figcaption></figure>
+      <figure><img src="/img/vortex.webp" alt="Голубой вихрь вокруг цели" loading="lazy" width="900" height="733"><figcaption>Target ESP: Vortex</figcaption></figure>
+      <figure><img src="/img/saturn.webp" alt="Золотые кольца вокруг цели" loading="lazy" width="900" height="733"><figcaption>Target ESP: Saturn</figcaption></figure>
+      <figure><img src="/img/lightning.webp" alt="Молнии вокруг цели" loading="lazy" width="900" height="733"><figcaption>Target ESP: Lightning</figcaption></figure>
+      <figure><img src="/img/wings.webp" alt="Фиолетовые крылья за спиной игрока" loading="lazy" width="700" height="602"><figcaption>Крылья Susanoo</figcaption></figure>
+      <figure><img src="/img/cape.webp" alt="Розовый плащ с сакурой" loading="lazy" width="500" height="551"><figcaption>Плащ Sakura Wind</figcaption></figure>
+      <figure class="a"><img src="/img/menu.webp" alt="Главное меню с часами на фоне заката" loading="lazy" width="1280" height="719"><figcaption>Своё главное меню</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="start">
+    <h2>Как начать</h2>
+    <ol class="steps">
+      <li><h3>Создай аккаунт</h3><p>Нужны только логин и пароль. Почту не спрашиваем.</p></li>
+      <li><h3>Поставь лаунчер</h3><p>Нужна Windows. Установщик без цифровой подписи, поэтому Windows может показать предупреждение.</p></li>
+      <li><h3>Войди и играй</h3><p>Введи логин и пароль в лаунчере, нажми «Играть». Остальное скачается само.</p></li>
+    </ol>
+  </section>
+  <footer>PUZZI Visuals не связан с Mojang и Microsoft. <a href="https://github.com/puzzi67/puzzi-visuals">GitHub</a></footer>
+</main>
+
+<main id="auth" class="view narrow" hidden>
+  <form id="authForm" class="card" novalidate>
+    <h1></h1>
+    <p class="sub"></p>
+    <label data-f="login">Логин<input name="login" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false"></label>
+    <label data-f="code">Код восстановления<input name="code" autocomplete="off" maxlength="60" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label>
+    <label data-f="password">Пароль<input name="password" type="password" autocomplete="current-password" maxlength="100"></label>
+    <label data-f="next"><span>Пароль</span><input name="next" type="password" autocomplete="new-password" maxlength="100"><small>Минимум 8 символов. Не ставь пароль от других сайтов.</small></label>
+    <p class="error" role="alert" hidden></p>
+    <button class="btn" type="submit"></button>
+    <p class="links"></p>
+  </form>
+</main>
+
+<main id="account" class="view narrow" hidden>
+  <div class="card">
+    <h1 id="accLogin"></h1>
+    <p class="sub" id="accInfo"></p>
+    <a class="btn" href="https://github.com/puzzi67/puzzi-visuals/raw/main/download/PUZZI-Launcher-Setup.exe">Скачать лаунчер</a>
+    <button class="btn out" id="logout" type="button">Выйти</button>
+  </div>
+  <form class="card" id="passForm" novalidate>
+    <h2>Сменить пароль</h2>
+    <p class="sub">Все устройства выйдут из аккаунта, а код восстановления станет новым.</p>
+    <label>Текущий пароль<input name="password" type="password" autocomplete="current-password" maxlength="100"></label>
+    <label>Новый пароль<input name="next" type="password" autocomplete="new-password" maxlength="100"></label>
+    <p class="error" role="alert" hidden></p>
+    <button class="btn out" type="submit">Сменить пароль</button>
+  </form>
+  <details class="card">
+    <summary>Удалить аккаунт</summary>
+    <form id="delForm" novalidate>
+      <p class="sub">Аккаунт удалится сразу, вернуть его нельзя.</p>
+      <label>Пароль<input name="password" type="password" autocomplete="current-password" maxlength="100"></label>
+      <p class="error" role="alert" hidden></p>
+      <button class="btn danger" type="submit">Удалить навсегда</button>
+    </form>
+  </details>
+</main>
+
+<main id="saved" class="view narrow" hidden>
+  <div class="card">
+    <h1>Сохрани код</h1>
+    <p class="sub">Это единственный способ вернуть аккаунт, если забудешь пароль. Второй раз код не покажем.</p>
+    <output id="code"></output>
+    <button class="btn out" id="copy" type="button">Скопировать код</button>
+    <button class="btn" id="codeDone" type="button">Код сохранён</button>
+  </div>
+</main>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

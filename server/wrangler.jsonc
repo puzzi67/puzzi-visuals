@@ -2,6 +2,8 @@
   "name": "puzzi-presence",
   "main": "src/index.js",
   "compatibility_date": "2025-09-01",
-  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  // POST / — значки из мода, /api/* — аккаунты, остальное — файлы сайта
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/", "/api/*"], "not_found_handling": "single-page-application" },
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }, { "name": "ACCOUNTS", "class_name": "Accounts" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Accounts"] }]
 }

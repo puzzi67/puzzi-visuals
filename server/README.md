@@ -1,6 +1,11 @@
-# puzzi-presence
+# Сайт и сервер PUZZI
 
-Сервер значков: подсказывает моду, кто из игроков в табе тоже играет с PUZZI Visuals.
-Хранит только хеши ников и время последней отметки. Вышел из игры — через 90 секунд значок пропадает, через несколько минут запись стирается.
+Один Cloudflare Worker, пересобирается сам при каждом push в `main`.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/puzzi67/puzzi-visuals/tree/main/server)
+- `public/` — сайт: главная, регистрация, вход, кабинет.
+- `/api/*` (`src/api.js`, `src/accounts.js`) — аккаунты. Хранятся логин, хеш пароля, хеш кода восстановления и хеши входов. Почту не спрашиваем.
+- `POST /` (`src/index.js`) — значки: подсказывает моду, кто из игроков в табе тоже играет с PUZZI Visuals. Хранит только хеши ников и время последней отметки.
+
+Лаунчер входит через `POST /api/login` с `"client": "launcher"` и проверяет вход через `GET /api/me` перед каждым запуском игры.
+
+Проверить у себя: `npx wrangler dev`. Проект и адрес `workers.dev` не менять: на них настроены мод и лаунчер.
