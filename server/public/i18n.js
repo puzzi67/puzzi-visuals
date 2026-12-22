@@ -88,6 +88,7 @@ const D = {
 "Собери свой Minecraft": ["Збери свій Minecraft", "Put your Minecraft together"],
 "Установка занимает пару минут.": ["Встановлення займає кілька хвилин.", "Setup takes a couple of minutes."],
 "Пароль от аккаунта PUZZI": ["Пароль від акаунта PUZZI", "Your PUZZI account password"],
+"Письмо не отправилось. Попробуй позже.": ["Лист не надіслався. Спробуй пізніше.", "The email wasn't sent. Try again later."],
 // ответы сервера
 "Сервер не отвечает. Попробуй ещё раз.": ["Сервер не відповідає. Спробуй ще раз.", "The server isn't responding. Try again."], "Нет связи с сервером. Проверь интернет.": ["Немає зв’язку із сервером. Перевір інтернет.", "Can't reach the server. Check your connection."],
 "Неверный логин или пароль": ["Неправильний логін або пароль", "Wrong username or password"], "Неверный логин или код восстановления": ["Неправильний логін або код відновлення", "Wrong username or recovery code"], "Неверный или устаревший код": ["Неправильний або застарілий код", "Wrong or expired code"],

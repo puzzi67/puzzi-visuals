@@ -39,7 +39,8 @@ export async function deliver(env, m, origin, lang) {
       body: JSON.stringify({ sender: { name: "PUZZI Visuals", email: env.MAIL_FROM.trim() }, to: [{ email: m.to }], subject: `${title} · PUZZI Visuals`, htmlContent: html, textContent: `${t.hi}, ${m.login}!\n\n${text}\n${url}\n\n${life} ${t.ignore}` }),
     });
     if (!r.ok) console.error("brevo", r.status, (await r.text()).slice(0, 300));
-  } catch (e) { console.error("deliver", m.type, e); }
+    return r.ok;
+  } catch (e) { console.error("deliver", m.type, e); return false; }
 }
 
 // ---------- Telegram ----------

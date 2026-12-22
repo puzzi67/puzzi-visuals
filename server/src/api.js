@@ -101,7 +101,9 @@ export async function api(req, env, path, ctx) {
   if (route.tg && !bot) return reply(503, { error: "Telegram сейчас недоступен" });
   const { status, token: fresh, send, ...r } = await route.run(acc, arg);
   // отвечаем, не дожидаясь отправки: иначе по времени видно, есть ли такая почта
-  if (send) ctx.waitUntil(deliver(env, send, new URL(req.url).origin, d.lang));
+  // человек вошёл и сам просит письмо: тут говорим правду, ушло оно или нет
+  if (send && path === "/api/resend") { if (!(await deliver(env, send, new URL(req.url).origin, d.lang))) return reply(502, { error: "Письмо не отправилось. Попробуй позже." }); }
+  else if (send) ctx.waitUntil(deliver(env, send, new URL(req.url).origin, d.lang));
   if (bot && r.key) { r.url = `https://t.me/${bot}?start=${r.key}`; delete r.key; }
   if (status !== 200) return reply(status, r);
   if (kind === "launcher") return reply(200, fresh ? { ...r, token: fresh } : r);
