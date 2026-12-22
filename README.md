@@ -1,6 +1,6 @@
 # PUZZI Visuals
 
-Визуальный мод для Minecraft 1.21.11 (Fabric) и PUZZI Launcher.
+Визуальный мод для Minecraft 1.21.11 (Fabric) и PUZZI Launcher. Сайт и аккаунты: <https://puzzi-visuals.puzzi-client.workers.dev>. Чтобы играть через лаунчер, нужен бесплатный аккаунт.
 
 ## Установка
 
