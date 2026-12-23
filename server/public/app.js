@@ -20,7 +20,7 @@ const FORMS = {
     const f = { title: "Забыл пароль?", next: "Новый пароль", other: ["/login", "Вернуться ко входу"] };
     const again = { api: "/api/codereset", fields: ["name", "code", "next", "repeat"], btn: "Сохранить пароль", other: ["/forgot", "Отправить ещё раз"] };
     if (by() === "mail" && !codeSent) return { ...f, api: "/api/forgot", sub: "Напиши логин или почту, пришлём код для нового пароля.", fields: ["name"], captcha: true, btn: "Получить код" };
-    if (by() === "mail") return { ...f, ...again, title: "Проверь почту", sub: "Если такой аккаунт есть, код уже в письме. Он работает 1 час. Письма нет? Посмотри в папке «Спам».", code: "Код из письма" };
+    if (by() === "mail") return { ...f, ...again, title: "Проверь почту", sub: "Если такой аккаунт есть, код уже в письме. Он работает 1 час.", code: "Код из письма", find: true };
     if (by() === "telegram" && !codeSent) return { ...f, api: "/api/forgot", sub: "Бот пришлёт код, если Telegram привязан к аккаунту.", fields: ["name"], captcha: true, btn: "Получить код" };
     if (by() === "telegram") return { ...f, ...again, sub: "Если Telegram привязан, бот уже прислал код. Он работает 10 минут.", code: "Код из Telegram" };
     return { ...f, api: "/api/recover", sub: "Нужен код, который был показан при регистрации.", fields: ["name", "code", "next", "repeat"], code: "Код восстановления", btn: "Сохранить пароль" };
@@ -46,6 +46,7 @@ function drawForm(f) {
   const form = $("#authForm");
   put($("h1", form), f.title);
   put($(".sub", form), f.sub);
+  $("#find").hidden = !f.find;
   $$("[data-f]", form).forEach((l) => { l.hidden = !f.fields.includes(l.dataset.f); $("input", l).disabled = l.hidden; });
   put($("[data-f=next]>span", form), f.next ?? "Пароль");
   put($("[data-f=code]>span", form), f.code ?? "Код");
