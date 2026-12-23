@@ -4,17 +4,17 @@ const TEXT = {
   ru: {
     hi: "Привет", ignore: "Если это не ты, просто не обращай внимания на письмо.", copy: "Если кнопка не работает, скопируй ссылку в браузер:",
     verify: ["Подтверди почту", "Осталось подтвердить почту для аккаунта PUZZI Visuals.", "Подтвердить почту", "Ссылка работает сутки."],
-    reset: ["Сброс пароля", "Ты запросил новый пароль для аккаунта PUZZI Visuals.", "Задать новый пароль", "Ссылка работает 1 час и только один раз."],
+    reset: ["Сброс пароля", "Введи этот код на сайте, чтобы задать новый пароль.", "Задать пароль без кода", "Код и ссылка работают 1 час и только один раз."],
   },
   uk: {
     hi: "Привіт", ignore: "Якщо це не ти, просто не зважай на лист.", copy: "Якщо кнопка не працює, скопіюй посилання в браузер:",
     verify: ["Підтверди пошту", "Залишилося підтвердити пошту для акаунта PUZZI Visuals.", "Підтвердити пошту", "Посилання працює добу."],
-    reset: ["Скидання пароля", "Ти запросив новий пароль для акаунта PUZZI Visuals.", "Задати новий пароль", "Посилання працює 1 годину і лише один раз."],
+    reset: ["Скидання пароля", "Введи цей код на сайті, щоб задати новий пароль.", "Задати пароль без коду", "Код і посилання діють 1 годину і лише один раз."],
   },
   en: {
     hi: "Hi", ignore: "If this wasn't you, just ignore this email.", copy: "If the button doesn't work, copy this link into your browser:",
     verify: ["Confirm your email", "One step left: confirm the email for your PUZZI Visuals account.", "Confirm email", "The link works for 24 hours."],
-    reset: ["Password reset", "You asked for a new password for your PUZZI Visuals account.", "Set a new password", "The link works for 1 hour and only once."],
+    reset: ["Password reset", "Enter this code on the site to set a new password.", "Set it without the code", "The code and the link work for 1 hour and only once."],
   },
 };
 
@@ -31,12 +31,13 @@ export async function deliver(env, m, origin, lang) {
 <div style="font-size:15px;font-weight:bold;letter-spacing:1px;margin-bottom:26px">PUZZI</div>
 <h1 style="margin:0 0 18px;font-size:24px;color:#f2f3f5">${title}</h1>
 <p style="margin:0 0 10px">${t.hi}, ${esc(m.login)}!</p><p style="margin:0 0 26px">${text}</p>
+${m.code ? `<div style="margin:0 0 26px;padding:18px;background:#0a0a0b;border:1px solid #2a2a2e;border-radius:12px;text-align:center;font-size:32px;font-weight:bold;letter-spacing:6px">${m.code}</div>` : ""}
 <a href="${url}" style="display:inline-block;background:#f4f4f5;color:#0a0a0b;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:12px">${btn}</a>
 <p style="margin:26px 0 6px;font-size:13px;color:#a0a4ad">${t.copy}</p><p style="margin:0 0 20px;font-size:13px;word-break:break-all"><a href="${url}" style="color:#c9ccd4">${url}</a></p>
 <p style="margin:0;font-size:13px;color:#a0a4ad">${life} ${t.ignore}</p></td></tr></table></body></html>`;
     const r = await fetch((env.BREVO_URL ?? "https://api.brevo.com") + "/v3/smtp/email", {
       method: "POST", headers: { "api-key": env.BREVO_KEY, "content-type": "application/json", accept: "application/json" }, signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({ sender: { name: "PUZZI Visuals", email: env.MAIL_FROM.trim() }, to: [{ email: m.to }], subject: `${title} · PUZZI Visuals`, htmlContent: html, textContent: `${t.hi}, ${m.login}!\n\n${text}\n${url}\n\n${life} ${t.ignore}` }),
+      body: JSON.stringify({ sender: { name: "PUZZI Visuals", email: env.MAIL_FROM.trim() }, to: [{ email: m.to }], subject: `${title} · PUZZI Visuals`, htmlContent: html, textContent: `${t.hi}, ${m.login}!\n\n${text}\n${m.code ? m.code + "\n\n" : ""}${url}\n\n${life} ${t.ignore}` }),
     });
     if (!r.ok) console.error("brevo", r.status, (await r.text()).slice(0, 300));
     return r.ok;

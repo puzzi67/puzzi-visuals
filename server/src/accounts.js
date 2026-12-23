@@ -52,7 +52,7 @@ export class Accounts extends DurableObject {
       this.sql.exec("ALTER TABLE users ADD COLUMN agreed INTEGER");
     }
     this.sql.exec("CREATE INDEX IF NOT EXISTS users_email ON users (email)");
-    // одноразовые ссылки и коды: verify — подтвердить почту, reset — сброс по ссылке, tg — привязка бота, tgcode — код от бота
+    // одноразовые ссылки и коды: verify — подтвердить почту, reset — сброс по ссылке, tg — привязка бота, tgcode и mailcode — код от бота и из письма
     this.sql.exec("CREATE TABLE IF NOT EXISTS once (h TEXT PRIMARY KEY, uid INTEGER NOT NULL, kind TEXT NOT NULL, data TEXT, tries INTEGER NOT NULL DEFAULT 0, till INTEGER NOT NULL) WITHOUT ROWID");
     this.sql.exec("CREATE TABLE IF NOT EXISTS limits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, till INTEGER NOT NULL) WITHOUT ROWID");
   }
@@ -185,7 +185,7 @@ export class Accounts extends DurableObject {
     const salt = rnd(16), pass = await slow(password, salt), code = rotate ? newCode() : null, codeH = code && await sha(cleanCode(code));
     this.sql.exec("UPDATE users SET salt = ?, pass = ?, code = COALESCE(?, code) WHERE id = ?", hex(salt), pass, codeH, id);
     this.sql.exec("DELETE FROM sessions WHERE uid = ?", id); // чужие входы больше не работают
-    this.sql.exec("DELETE FROM once WHERE uid = ? AND kind IN ('reset', 'tgcode', 'tg')", id);
+    this.sql.exec("DELETE FROM once WHERE uid = ? AND kind IN ('reset', 'tgcode', 'mailcode', 'tg')", id);
     return code;
   }
 
@@ -223,7 +223,7 @@ export class Accounts extends DurableObject {
     if (this.one("SELECT 1 AS x FROM users WHERE email = ? AND verified = 1 AND id != ?", em, c.u.id)) return { ...err(409, "На эту почту уже есть аккаунт"), field: "email" };
     if (em !== c.u.email) {
       this.sql.exec("UPDATE users SET email = ?, verified = 0 WHERE id = ?", em, c.u.id);
-      this.sql.exec("DELETE FROM once WHERE uid = ? AND kind IN ('verify', 'reset')", c.u.id); // ссылки, ушедшие на старый адрес, гаснут
+      this.sql.exec("DELETE FROM once WHERE uid = ? AND kind IN ('verify', 'reset', 'mailcode')", c.u.id); // ссылки, ушедшие на старый адрес, гаснут
     } else if (c.u.verified) return { status: 200 };
     return { status: 200, send: mail ? await this.verifyMail({ ...c.u, email: em }) : null };
   }
@@ -250,13 +250,18 @@ export class Accounts extends DurableObject {
     const u = this.find(name);
     if (by === "telegram") {
       if (!tg || !u || u.tg == null || this.hit("tgc:" + u.id, 4, HOUR)) return { status: 200 };
-      const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(8, "0");
-      this.sql.exec("DELETE FROM once WHERE uid = ? AND kind = 'tgcode'", u.id);
-      this.sql.exec("INSERT INTO once (h, uid, kind, data, till) VALUES (?, ?, 'tgcode', ?, ?)", "tgcode:" + u.id, u.id, await sha(u.id + ":" + code), Date.now() + 10 * MIN);
-      return { status: 200, send: { type: "code", chat: u.tg, login: u.login, code } };
+      return { status: 200, send: { type: "code", chat: u.tg, login: u.login, code: await this.digits(u.id, "tgcode", 10 * MIN) } };
     }
     if (!mail || !u?.email || this.hit("rst:" + u.id, 4, HOUR) || this.hit("mail:to:" + (await sha(u.email)), 4, HOUR) || this.hit("mail:day", MAIL_DAY, DAY)) return { status: 200 };
-    return { status: 200, send: { type: "reset", to: u.email, login: u.login, token: await this.issue(u.id, "reset", HOUR, u.email) } };
+    return { status: 200, send: { type: "reset", to: u.email, login: u.login, token: await this.issue(u.id, "reset", HOUR, u.email), code: await this.digits(u.id, "mailcode", HOUR) } };
+  }
+
+  /** восемь цифр; у аккаунта живёт один код каждого вида */
+  async digits(uid, kind, ms) {
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(8, "0"), h = await sha(uid + ":" + code);
+    this.sql.exec("DELETE FROM once WHERE uid = ? AND kind = ?", uid, kind);
+    this.sql.exec("INSERT INTO once (h, uid, kind, data, till) VALUES (?, ?, ?, ?, ?)", kind + ":" + uid, uid, kind, h, Date.now() + ms);
+    return code;
   }
 
   async reset({ key, next, kind }) {
@@ -287,16 +292,19 @@ export class Accounts extends DurableObject {
     this.sql.exec("UPDATE users SET tg = ? WHERE id = ?", chat, u.id);
     return u.login;
   }
-  async tgReset({ name, code, next, kind, ip }) {
-    const lim = this.hit("tgr:" + ip, 20, HOUR);
+  /** новый пароль по коду из письма или от бота */
+  async codeReset({ name, code, next, by, kind, ip }) {
+    const lim = this.hit("cr:" + ip, 20, HOUR);
     if (lim) return lim;
     const bad = err(400, "Неверный или устаревший код"), u = this.find(name);
     if (!u) return bad;
     const h = await sha(u.id + ":" + code.replace(/\D/g, ""));
+    const id = (by === "telegram" ? "tgcode:" : "mailcode:") + u.id;
     // попытку списываем до сравнения: на один код их всего пять
-    const t = this.one("UPDATE once SET tries = tries + 1 WHERE h = ? AND tries < 5 AND till > ? RETURNING data", "tgcode:" + u.id, Date.now());
+    const t = this.one("UPDATE once SET tries = tries + 1 WHERE h = ? AND tries < 5 AND till > ? RETURNING data", id, Date.now());
     if (!t || !same(h, t.data)) return bad;
-    this.sql.exec("DELETE FROM once WHERE h = ?", "tgcode:" + u.id);
+    this.sql.exec("DELETE FROM once WHERE h = ?", id);
+    if (by === "mail") this.confirmed(u.id, u.email); // письмо дошло, значит почта его
     await this.setPass(u.id, next, false);
     return { status: 200, login: u.login, token: await this.open(u.id, kind) };
   }

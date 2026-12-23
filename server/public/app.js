@@ -18,9 +18,11 @@ const FORMS = {
   "/reset": () => ({ api: "/api/reset", title: "Новый пароль", sub: "Придумай новый пароль. После этого ты сразу войдёшь.", fields: ["next", "repeat"], next: "Новый пароль", btn: "Сохранить пароль", other: ["/login", "Вернуться ко входу"] }),
   "/forgot": () => {
     const f = { title: "Забыл пароль?", next: "Новый пароль", other: ["/login", "Вернуться ко входу"] };
-    if (by() === "mail") return { ...f, api: "/api/forgot", sub: "Напиши логин или почту, пришлём ссылку для нового пароля.", fields: ["name"], captcha: true, btn: "Отправить ссылку" };
+    const again = { api: "/api/codereset", fields: ["name", "code", "next", "repeat"], btn: "Сохранить пароль", other: ["/forgot", "Отправить ещё раз"] };
+    if (by() === "mail" && !codeSent) return { ...f, api: "/api/forgot", sub: "Напиши логин или почту, пришлём код для нового пароля.", fields: ["name"], captcha: true, btn: "Получить код" };
+    if (by() === "mail") return { ...f, ...again, title: "Проверь почту", sub: "Если такой аккаунт есть, код уже в письме. Он работает 1 час. Письма нет? Посмотри в папке «Спам».", code: "Код из письма" };
     if (by() === "telegram" && !codeSent) return { ...f, api: "/api/forgot", sub: "Бот пришлёт код, если Telegram привязан к аккаунту.", fields: ["name"], captcha: true, btn: "Получить код" };
-    if (by() === "telegram") return { ...f, api: "/api/tgreset", sub: "Если Telegram привязан, бот уже прислал код. Он работает 10 минут.", fields: ["name", "code", "next", "repeat"], code: "Код из Telegram", btn: "Сохранить пароль" };
+    if (by() === "telegram") return { ...f, ...again, sub: "Если Telegram привязан, бот уже прислал код. Он работает 10 минут.", code: "Код из Telegram" };
     return { ...f, api: "/api/recover", sub: "Нужен код, который был показан при регистрации.", fields: ["name", "code", "next", "repeat"], code: "Код восстановления", btn: "Сохранить пароль" };
   },
 };
@@ -137,7 +139,7 @@ document.addEventListener("click", (e) => {
 });
 $$(".tabs button").forEach((b) => (b.onclick = () => { way = b.dataset.by; codeSent = false; route(); }));
 const drawLang = () => $$("#lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang()));
-$$("#lang button").forEach((b) => (b.onclick = () => { setLang(b.dataset.lang); translate(); drawLang(); if ($("#saved").hidden && $("#sent").hidden && $("#note").hidden) route(); }));
+$$("#lang button").forEach((b) => (b.onclick = () => { setLang(b.dataset.lang); translate(); drawLang(); if ($("#saved").hidden && $("#note").hidden) route(); }));
 drawLang();
 const menu = (on) => { $("#menu").hidden = !on; $("#burger").setAttribute("aria-expanded", on); };
 $("#burger").onclick = () => menu($("#menu").hidden);
@@ -221,21 +223,10 @@ function saveCode(code) {
   show("saved");
   scrollTo(0, 0);
 }
-let sentTo = null, waitT;
-function sent(d) {
-  sentTo = d;
-  show("sent"); scrollTo(0, 0);
-  const b = $("#again");
-  let left = 60;
-  clearInterval(waitT);
-  const tick = () => { b.disabled = left > 0; b.textContent = t("Отправить ещё раз") + (left > 0 ? ` (${left})` : ""); if (left-- <= 0) clearInterval(waitT); };
-  tick(); waitT = setInterval(tick, 1000);
-}
 const F = $("#authForm");
 bind(F, () => FORMS[page() === "/recover" ? "/forgot" : page()]().api, async (r, d) => {
   const p = page();
   if (p === "/forgot" && r.login === undefined) {
-    if (by() === "mail") { sent(d); return; }
     codeSent = true; route(); return;
   }
   F.reset();
@@ -245,7 +236,6 @@ bind(F, () => FORMS[page() === "/recover" ? "/forgot" : page()]().api, async (r,
   go("/account", true);
   if (p !== "/login") toast("Пароль сохранён");
 }, () => ({ by: by(), captcha: human || undefined, key: page() === "/reset" ? secret : undefined, consent: page() === "/register" ? F.elements.consent.checked : undefined }));
-$("#again").onclick = () => { go("/forgot"); way = "mail"; F.elements.name.value = sentTo?.name ?? ""; };
 
 bind($("#passForm"), "/api/password", async () => { $("#passForm").reset(); $("#passForm").parentElement.open = false; await refresh(); route(); toast("Пароль сохранён"); });
 bind($("#mailForm"), "/api/email", async () => { $("#mailForm").reset(); $("#mailForm").parentElement.open = false; await refresh(); route(); toast(conf.mail && !user?.verified ? "Письмо отправлено" : "Почта сохранена"); });
