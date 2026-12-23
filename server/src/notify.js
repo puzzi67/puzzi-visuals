@@ -18,11 +18,12 @@ const TEXT = {
   },
 };
 
+/** null — письмо принято, иначе короткий код причины */
 export async function deliver(env, m, origin, lang) {
   try {
     if (m.type === "code") {
       await tg(env, "sendMessage", { chat_id: m.chat, text: `Код для нового пароля PUZZI (${m.login}): ${m.code}\n\nРаботает 10 минут. Никому его не сообщай. Если это не ты, просто не отвечай.` });
-      return;
+      return null;
     }
     const t = TEXT[Object.hasOwn(TEXT, lang) ? lang : "ru"], [title, text, btn, life] = t[m.type];
     // токен после #: он не попадает ни в журналы сервера, ни в Referer
@@ -36,12 +37,15 @@ ${m.code ? `<div style="margin:0 0 26px;padding:18px;background:#0a0a0b;border:1
 <p style="margin:26px 0 6px;font-size:13px;color:#a0a4ad">${t.copy}</p><p style="margin:0 0 20px;font-size:13px;word-break:break-all"><a href="${url}" style="color:#c9ccd4">${url}</a></p>
 <p style="margin:0;font-size:13px;color:#a0a4ad">${life} ${t.ignore}</p></td></tr></table></body></html>`;
     const r = await fetch((env.BREVO_URL ?? "https://api.brevo.com") + "/v3/smtp/email", {
-      method: "POST", headers: { "api-key": env.BREVO_KEY, "content-type": "application/json", accept: "application/json" }, signal: AbortSignal.timeout(15000),
+      method: "POST", headers: { "api-key": env.BREVO_KEY.trim(), "content-type": "application/json", accept: "application/json" }, signal: AbortSignal.timeout(15000),
       body: JSON.stringify({ sender: { name: "PUZZI Visuals", email: env.MAIL_FROM.trim() }, to: [{ email: m.to }], subject: `${title} · PUZZI Visuals`, htmlContent: html, textContent: `${t.hi}, ${m.login}!\n\n${text}\n${m.code ? m.code + "\n\n" : ""}${url}\n\n${life} ${t.ignore}` }),
     });
-    if (!r.ok) console.error("brevo", r.status, (await r.text()).slice(0, 300));
-    return r.ok;
-  } catch (e) { console.error("deliver", m.type, e); return false; }
+    if (r.ok) return null;
+    const j = await r.json().catch(() => ({}));
+    console.error("brevo", r.status, j.code, j.message);
+    // наружу только короткий код причины, без текста Brevo
+    return `${r.status} ${/activated/i.test(j.message) ? "not_activated" : /sender/i.test(j.message) ? "sender" : /IP address/i.test(j.message) ? "ip" : /^\w{1,40}$/.test(j.code) ? j.code : "?"}`;
+  } catch (e) { console.error("deliver", m.type, e); return e.name; }
 }
 
 // ---------- Telegram ----------
