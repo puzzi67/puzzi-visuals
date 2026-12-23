@@ -233,7 +233,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   const a = e.target.closest("a");
-  if (!a || a.origin !== location.origin || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  if (!a || a.origin !== location.origin || a.target || a.pathname.startsWith("/download/") || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault();
   if (!$("#saved").hidden) return; // код показываем один раз: случайный клик по шапке не должен его убрать
   go(a.pathname + a.hash);

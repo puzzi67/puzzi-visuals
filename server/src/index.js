@@ -86,10 +86,23 @@ export class Room extends DurableObject {
   }
 }
 
+/** установщик лежит в репозитории, но github.com гостей иногда просит войти, поэтому отдаём файл сами */
+const SETUP = "https://raw.githubusercontent.com/puzzi67/puzzi-visuals/main/download/PUZZI-Launcher-Setup.exe";
+async function setup(req) {
+  if (req.method !== "GET" && req.method !== "HEAD") return bad(405);
+  const range = req.headers.get("range");
+  const r = await fetch(SETUP, { method: req.method, headers: range ? { range } : {} }).catch(() => null);
+  if (!r?.ok) return Response.redirect(SETUP, 302);
+  const h = new Headers({ "content-type": "application/octet-stream", "content-disposition": 'attachment; filename="PUZZI-Launcher-Setup.exe"', "cache-control": "no-cache", "accept-ranges": "bytes", "x-content-type-options": "nosniff" });
+  for (const k of ["content-length", "content-range", "etag"]) if (r.headers.has(k)) h.set(k, r.headers.get(k));
+  return new Response(r.body, { status: r.status, headers: h });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const { pathname } = new URL(req.url);
     if (pathname.startsWith("/api/")) return api(req, env, pathname, ctx);
+    if (pathname === "/download/PUZZI-Launcher-Setup.exe") return setup(req);
     const room = env.ROOM.get(env.ROOM.idFromName("all"));
     if (pathname.startsWith("/skin/")) {
       const hash = /^\/skin\/([0-9a-f]{40})\.png$/.exec(pathname)?.[1], png = hash && req.method === "GET" ? await room.skin(hash) : null;

@@ -4,7 +4,7 @@
 
 ## Установка
 
-Скачай [PUZZI-Launcher-Setup.exe](https://github.com/puzzi67/puzzi-visuals/raw/main/download/PUZZI-Launcher-Setup.exe), запусти и жми «Далее» — лаунчер встанет в `%LOCALAPPDATA%\Programs\PUZZI Launcher`, ярлык появится на рабочем столе и в «Пуске». Удалить: «Параметры → Приложения».
+Скачай [PUZZI-Launcher-Setup.exe](https://puzzi-visuals.puzzi-client.workers.dev/download/PUZZI-Launcher-Setup.exe), запусти и жми «Далее» — лаунчер встанет в `%LOCALAPPDATA%\Programs\PUZZI Launcher`, ярлык появится на рабочем столе и в «Пуске». Удалить: «Параметры → Приложения».
 
 ## Обновления
 
