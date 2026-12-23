@@ -74,7 +74,7 @@ const D = {
 "Стилей Target ESP": ["Стилів Target ESP", "Target ESP styles"],
 "Цена": ["Ціна", "Price"],
 "Бесплатно": ["Безкоштовно", "Free"],
-"Установщик без цифровой подписи, поэтому Windows может показать предупреждение.": ["Інсталятор без цифрового підпису, тому Windows може показати попередження.", "The installer isn't signed, so Windows may show a warning."],
+"Если Windows покажет синее окно, нажми «Подробнее», потом «Выполнить в любом случае»: у установщика пока нет цифровой подписи.": ["Якщо Windows покаже синє вікно, натисни «Докладніше», потім «Усе одно виконати»: інсталятор поки без цифрового підпису.", "If Windows shows a blue window, click “More info”, then “Run anyway”: the installer has no digital signature yet."],
 "Для какой версии Minecraft?": ["Для якої версії Minecraft?", "Which Minecraft version?"],
 "Java Edition 1.21.11 на Fabric. Лаунчер сам поставит игру и загрузчик.": ["Java Edition 1.21.11 на Fabric. Лаунчер сам поставить гру та завантажувач.", "Java Edition 1.21.11 on Fabric. The launcher installs the game and the loader."],
 "На чём работает?": ["На чому працює?", "What does it run on?"],

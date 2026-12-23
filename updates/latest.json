@@ -16,8 +16,8 @@
     }
   ],
   "launcher": {
-    "version": "1.3.1",
-    "file": "puzzi-launcher-1.3.1.jar",
-    "sha1": "4d93e1d49c1cebc1ac1c65c6e5ca40d62a9f3c76"
+    "version": "1.3.2",
+    "file": "puzzi-launcher-1.3.2.jar",
+    "sha1": "b90b9e266fec64e1eecec6131e6b835f06845f87"
   }
 }
