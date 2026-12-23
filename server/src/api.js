@@ -1,5 +1,6 @@
 import { deliver, tgOn, tgName, tgUpdate } from "./notify.js";
 import { cleanSkin } from "./skin.js";
+import { PLANS } from "./shop.js";
 
 // HTTP-обёртка над аккаунтами. Сайт входит через HttpOnly-cookie, лаунчер — через заголовок Authorization.
 const COOKIE = "__Host-puzzi", MAX_BODY = 6144;
@@ -33,8 +34,26 @@ const routes = {
   "/api/delete": { need: ["password"], run: (a, d) => a.remove(d), out: true },
   "/api/skin": { need: [], max: 48_000, skin: true, run: (a, d) => a.setSkin(d) },
   "/api/skin/off": { need: [], run: (a, d) => a.skinOff(d) },
+  "/api/order": { need: [], read: (d) => Object.hasOwn(PLANS, d.plan) && ["card", "ton"].includes(d.method) && { plan: d.plan, method: d.method }, run: (a, d) => a.order(d) },
+  "/api/order/paid": { need: [], run: (a, d) => a.orderPaid(d) },
+  "/api/order/cancel": { need: [], run: (a, d) => a.orderCancel(d) },
+  "/api/admin": { need: [], run: (a, d) => a.panel(d) },
+  "/api/admin/find": { need: [], read: (d) => typeof d.q === "string" && d.q.length <= 100 && { q: d.q }, run: (a, d) => a.findUsers(d) },
+  "/api/admin/grant": { need: [], read: (d) => Number.isSafeInteger(d.id) && Number.isInteger(d.days) && d.days >= -1 && d.days <= 3650 && { id: d.id, days: d.days }, run: (a, d) => a.grant(d) },
+  "/api/admin/order": { need: [], read: (d) => Number.isSafeInteger(d.id) && typeof d.yes === "boolean" && { id: d.id, yes: d.yes }, run: (a, d) => a.decide(d) },
+  "/api/admin/pay": { need: [], read: payData, run: (a, d) => a.setPay(d) },
   "/api/logout": { need: [], run: (a, d) => a.logout(d.token), out: true },
 };
+/** реквизиты из админки; пустое поле выключает способ оплаты */
+function payData(d) {
+  const [card, holder, ton, rate] = ["card", "holder", "ton", "rate"].map((k) => (typeof d[k] === "string" ? d[k].trim() : ""));
+  const n = card.replace(/[\s-]/g, ""), r = rate.replace(",", ".");
+  if (n && !/^\d{16}$/.test(n) && !/^UA\d{27}$/i.test(n)) return { error: "Карта: 16 цифр или IBAN, который начинается с UA", field: "card" };
+  if (holder.length > 80) return { error: "Имя слишком длинное", field: "holder" };
+  if (ton && !/^[UE]Q[A-Za-z0-9_-]{46}$/.test(ton)) return { error: "Адрес TON начинается с UQ или EQ, в нём 48 символов", field: "ton" };
+  if ((r || ton) && !(/^\d{1,6}(\.\d{1,4})?$/.test(r) && Number(r) > 0)) return { error: "Укажи, сколько гривен стоит 1 TON", field: "rate" };
+  return { card: n.toUpperCase(), holder, ton, rate: r };
+}
 const captchaOn = (env) => !!(env.TURNSTILE_SITEKEY && env.TURNSTILE_SECRET);
 const mailOn = (env) => !!(env.BREVO_KEY && env.MAIL_FROM);
 
@@ -74,6 +93,7 @@ export async function api(req, env, path, ctx) {
     const { status, ...r } = await acc.me(token);
     return reply(status, r);
   }
+  if (path === "/api/shop" && req.method === "GET") { const { status, ...r } = await acc.shop(token); return reply(status, r); }
   const route = Object.hasOwn(routes, path) ? routes[path] : null;
   if (!route) return reply(404, { error: "Нет такого адреса" });
   if (req.method !== "POST") return reply(405, { error: "Нужен POST" });
@@ -99,6 +119,12 @@ export async function api(req, env, path, ctx) {
     if (e) return reply(400, { error: e, field: f });
     arg[f] = d[f];
   }
+  if (route.read) {
+    const v = d && typeof d === "object" && route.read(d);
+    if (!v) return reply(400, { error: "Плохой запрос" });
+    if (v.error) return reply(400, v);
+    Object.assign(arg, v);
+  }
   if (route.skin) {
     if (!token) return reply(401, { error: "Нужно войти" });
     if (d?.nick !== undefined && !(typeof d.nick === "string" && /^[A-Za-z0-9_]{3,16}$/.test(d.nick))) return reply(400, { error: "Ник: от 3 до 16 символов, только A-Z, 0-9 и _", field: "nick" });
@@ -121,7 +147,7 @@ export async function api(req, env, path, ctx) {
     const why = await deliver(env, send, new URL(req.url).origin, d.lang);
     if (why) return reply(502, { error: "Письмо не отправилось. Попробуй позже.", why });
   }
-  else if (send) ctx.waitUntil(deliver(env, send, new URL(req.url).origin, d.lang));
+  else if (send) for (const m of [send].flat()) ctx.waitUntil(deliver(env, m, new URL(req.url).origin, d.lang));
   if (bot && r.key) { r.url = `https://t.me/${bot}?start=${r.key}`; delete r.key; }
   if (status !== 200) return reply(status, r);
   if (kind === "launcher") return reply(200, fresh ? { ...r, token: fresh } : r);

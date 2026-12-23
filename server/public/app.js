@@ -1,5 +1,6 @@
 import { t, lang, setLang, translate, put } from "./i18n.js";
 import { skinCanvas, looksSlim, drawSkin } from "./skin.js";
+import { more } from "./more.js";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let user = null, conf = { captcha: null, mail: false, telegram: false };
 
@@ -69,7 +70,8 @@ function route() {
   if (p === "/verify") return confirmMail();
   if (p === "/reset" && location.hash) { secret = location.hash.slice(1); history.replaceState({}, "", "/reset"); }
   if (f && user && p !== "/reset") return go("/account", true);
-  if (p === "/account" && !user) return go("/login", true);
+  if ((p === "/account" || p === "/admin") && !user) return go("/login", true);
+  if (p === "/admin" && !user.admin) return go("/account", true);
   $$("[data-guest]").forEach((e) => (e.hidden = !!user));
   $$("[data-user]").forEach((e) => (e.hidden = !user));
   $(".pill [data-user]").textContent = $(".who b").textContent = user?.login ?? "";
@@ -82,6 +84,9 @@ function route() {
     const key = p + by() + codeSent;
     if (focused !== key) { focused = key; $("label:not([hidden]) input:not([value]):not(:disabled)", $("#authForm"))?.focus({ preventScroll: true }); }
   } else if (p === "/account") { title = "Аккаунт"; drawAccount(); show("account"); }
+  else if (p === "/skins") { title = "Каталог скинов"; show("skins"); M.skins(); }
+  else if (p === "/buy") { title = "Купить доступ"; show("buy"); M.buy(); }
+  else if (p === "/admin") { title = "Админка"; show("admin"); M.admin(); }
   else if (p === "/privacy") { title = "Какие данные мы храним"; show("privacy"); }
   else {
     if (p !== "/") history.replaceState({}, "", "/");
@@ -97,6 +102,7 @@ function drawAccount() {
   const n = user.launchers ?? 0, d = new Date(user.created).toLocaleDateString({ ru: "ru-RU", uk: "uk-UA", en: "en-GB" }[lang()], { day: "numeric", month: "long", year: "numeric" }).replace(/ [гр]\.$/, "");
   $("#accInfo").textContent = `${t("Аккаунт создан:")} ${d}. ${n ? t("Устройств с лаунчером:") + " " + n : t("В лаунчер ещё не входил")}.`;
   drawSkinCard();
+  M.access();
   $("#mailNow").textContent = user.email ?? "";
   put($("#mailState"), !user.email ? "Почта не указана" : !conf.mail ? "" : user.verified ? "Подтверждена" : "Не подтверждена, проверь письма");
   $("#resend").hidden = !conf.mail || !user.email || user.verified;
@@ -140,6 +146,7 @@ async function drawSkinCard() {
   const nick = $("#skinForm").elements.nick;
   // пока человек выбирает новый скин, его правки не трогаем
   if (!skin.file && document.activeElement !== nick) { nick.value = user.nick ?? ""; skin.slim = !!user.slim; }
+  if (!nick.value && document.activeElement !== nick) nick.value = user.nick ?? ""; // скин выбран ещё до входа
   skinUi();
   if (skin.file || skin.shown === user.skin) return;
   const want = skin.shown = user.skin;
@@ -337,6 +344,7 @@ $("#skinOff").onclick = async () => {
   if (!r.ok) return toast(r.error);
   skinClean(); await refresh(); route(); toast("Скин убран");
 };
+const M = more({ $, $$, call, toast, go, viewer, refresh, bind, me: () => user, wear: (r) => (r ? takeSkin(r) : skinClean()) });
 bind($("#passForm"), "/api/password", async () => { $("#passForm").reset(); $("#passForm").parentElement.open = false; await refresh(); route(); toast("Пароль сохранён"); });
 bind($("#mailForm"), "/api/email", async () => { $("#mailForm").reset(); $("#mailForm").parentElement.open = false; await refresh(); route(); toast(conf.mail && !user?.verified ? "Письмо отправлено" : "Почта сохранена"); });
 bind($("#delForm"), "/api/delete", () => { $("#delForm").reset(); user = null; skin.file = null; go("/", true); toast("Аккаунт удалён"); });
@@ -413,5 +421,5 @@ function puzzle() {
 // главную показываем сразу; остальным страницам нужен ответ: кто вошёл и что включено
 const first = async () => { const [, c] = await Promise.all([refresh(), call("/api/config")]); if (c.ok) conf = c; };
 translate();
-if (["/", "/privacy"].includes(page())) { route(); await first(); if (user) route(); }
+if (["/", "/privacy", "/skins"].includes(page())) { route(); await first(); if (user) route(); }
 else { await first(); route(); }

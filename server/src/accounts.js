@@ -1,4 +1,4 @@
-import { DurableObject } from "cloudflare:workers";
+import { Shop } from "./shop.js";
 
 // Аккаунты PUZZI: логин, почта, хеш пароля, хеш кода восстановления, входы и привязка Telegram.
 // Пароли, коды и токены в открытом виде не сохраняются нигде.
@@ -39,7 +39,7 @@ const MAIL_DAY = 250; // у бесплатного Brevo 300 писем в де�
 /** ник в игре: указанный или логин (в игре ник не длиннее 16) */
 const playNick = (u) => u.nick ?? u.login.slice(0, 16);
 
-export class Accounts extends DurableObject {
+export class Accounts extends Shop {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -59,6 +59,7 @@ export class Accounts extends DurableObject {
       this.sql.exec("ALTER TABLE users ADD COLUMN skin TEXT"); // хеш картинки; сама она лежит в Room
       this.sql.exec("ALTER TABLE users ADD COLUMN slim INTEGER NOT NULL DEFAULT 0");
     }
+    this.setupShop(cols);
     this.sql.exec("CREATE INDEX IF NOT EXISTS users_nick ON users (lower(nick))");
     this.sql.exec("CREATE INDEX IF NOT EXISTS users_email ON users (email)");
     // одноразовые ссылки и коды: verify — подтвердить почту, reset — сброс по ссылке, tg — привязка бота, tgcode и mailcode — код от бота и из письма
@@ -169,7 +170,7 @@ export class Accounts extends DurableObject {
   async me(token) {
     const u = await this.who(token);
     if (!u) return err(401, "Нужно войти");
-    return { status: 200, login: u.login, created: u.created, email: u.email, verified: !!u.verified, telegram: u.tg != null, nick: playNick(u), skin: u.skin, slim: !!u.slim, launchers: this.one("SELECT COUNT(*) AS n FROM sessions WHERE uid = ? AND kind = 'launcher'", u.id).n };
+    return { status: 200, login: u.login, created: u.created, email: u.email, verified: !!u.verified, telegram: u.tg != null, nick: playNick(u), skin: u.skin, slim: !!u.slim, ...(await this.access(u)), launchers: this.one("SELECT COUNT(*) AS n FROM sessions WHERE uid = ? AND kind = 'launcher'", u.id).n };
   }
 
   async logout(token) {
@@ -221,6 +222,7 @@ export class Accounts extends DurableObject {
     await this.room().dropSkin(c.u.id);
     this.sql.exec("DELETE FROM sessions WHERE uid = ?", c.u.id);
     this.sql.exec("DELETE FROM once WHERE uid = ?", c.u.id);
+    this.sql.exec("DELETE FROM orders WHERE uid = ?", c.u.id);
     this.sql.exec("DELETE FROM users WHERE id = ?", c.u.id);
     return { status: 200 };
   }

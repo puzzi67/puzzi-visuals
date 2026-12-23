@@ -28,7 +28,8 @@
     <a class="brand" href="/"><img src="/icon.svg" alt="" width="30" height="30"><span data-raw>PUZZI</span></a>
     <nav>
       <a href="/#look" class="wide">Эффекты</a>
-      <a href="/#start" class="wide">Как начать</a>
+      <a href="/skins" class="wide">Скины</a>
+      <a href="/buy" class="wide">Цена</a>
       <a href="/#faq" class="wide">Вопросы</a>
       <a href="/login" class="btn small out" data-guest>Войти</a>
       <a href="/account" class="btn small out" data-user data-raw hidden></a>
@@ -40,6 +41,8 @@
     <a href="/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Главная</span></a>
     <a href="/#look"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg><span>Эффекты</span></a>
     <a href="https://github.com/puzzi67/puzzi-visuals/raw/main/download/PUZZI-Launcher-Setup.exe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Скачать лаунчер</span></a>
+    <a href="/skins"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg><span>Каталог скинов</span></a>
+    <a href="/buy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8m-4 4l3 3"/></svg><span>Купить доступ</span></a>
     <a href="/#faq"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700m0 3v.1"/></svg><span>Вопросы</span></a>
     <a href="/privacy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Какие данные мы храним</span></a>
     <a href="/login" data-guest><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg><span>Войти</span></a>
@@ -72,11 +75,11 @@
     <div class="cards">
       <article class="big"><div><h3>Лаунчер</h3><p>Ставит Minecraft, Fabric и мод, а потом сам их обновляет.</p></div><img src="/img/launcher.webp" alt="Окно лаунчера с пазлом" loading="lazy" width="980" height="580"></article>
       <article><div><h3>Косметика</h3><p>Крылья, плащи с физикой ткани, маски, шляпы и питомцы.</p></div><div class="cos"><img src="/img/c1.webp" alt="Крылья Susanoo" loading="lazy" width="500" height="500"><img src="/img/c2.webp" alt="Плащ Starfall" loading="lazy" width="500" height="500"><img src="/img/c3.webp" alt="Кагуне" loading="lazy" width="500" height="500"><img src="/img/c4.webp" alt="Маска кицунэ" loading="lazy" width="500" height="500"></div></article>
-      <article><div><h3>Эффекты на цели</h3><p>Вихрь, кольца, молнии, мечи, руны и ещё десять стилей Target ESP.</p></div><img src="/img/vortex.webp" alt="Голубой вихрь вокруг цели" loading="lazy" width="900" height="733"></article>
+      <article><div><h3>Эффекты на цели</h3><p>Вихрь, кольца, молнии, мечи, руны и ещё шестнадцать стилей Target ESP.</p></div><img src="/img/vortex.webp" alt="Голубой вихрь вокруг цели" loading="lazy" width="900" height="733"></article>
       <article><div><h3>Неоновый контур</h3><p>Светится вокруг игроков и мобов, а при ударе меняет цвет.</p></div><img src="/img/neon.webp" alt="Фиолетовый неоновый контур вокруг мобов ночью" loading="lazy" width="1000" height="600"></article>
       <article><div><h3>Своё меню игры</h3><p>Главное меню, миры, серверы и пауза в одном стиле.</p></div><img src="/img/menu.webp" alt="Главное меню с часами на фоне заката" loading="lazy" width="1280" height="719"></article>
       <article class="big try" id="tryCard"><div><h3>Свой скин</h3><p>Поставь его на сайте или в лаунчере, и его увидят все, кто играет с PUZZI.</p>
-        <div class="row"><a class="btn" href="/account" id="trySet">Поставить скин</a><button class="btn out" type="button" id="tryPick">Примерить свой PNG</button></div><input id="tryFile" type="file" accept="image/png,.png" hidden></div>
+        <div class="row"><a class="btn" href="/account" id="trySet">Поставить скин</a><a class="btn out" href="/skins">Каталог скинов</a><button class="btn out" type="button" id="tryPick">Примерить свой PNG</button></div><input id="tryFile" type="file" accept="image/png,.png" hidden></div>
         <canvas id="tryView" width="560" height="760" role="img" aria-label="Скин, который можно покрутить"></canvas></article>
       <article class="big text"><div><h3>Конфиги</h3><p>Сохрани настройки и отправь другу кодом. Он вставит код, и у него будет так же.</p></div></article>
     </div>
@@ -86,7 +89,13 @@
     <h2>Один и тот же мир</h2>
     <p class="under">Потяни ползунок: слева с PUZZI, справа обычный Minecraft.</p>
     <div class="ba" id="ba"><img src="/img/before.webp" alt="Обычный Minecraft" loading="lazy" width="1280" height="720"><img class="top" src="/img/after.webp" alt="Тот же вид с PUZZI Visuals" loading="lazy" width="1280" height="720"><i></i><input type="range" min="0" max="100" value="62" step="0.1" aria-label="Сравнить с PUZZI и без"></div>
-    <dl class="stats"><div><dt>Функций в моде</dt><dd data-raw>55</dd></div><div><dt>Предметов косметики</dt><dd data-raw>65</dd></div><div><dt>Стилей Target ESP</dt><dd data-raw>15</dd></div><div><dt>Цена</dt><dd>Бесплатно</dd></div></dl>
+    <dl class="stats"><div><dt>Функций в моде</dt><dd data-raw>55</dd></div><div><dt>Предметов косметики</dt><dd data-raw>65</dd></div><div><dt>Стилей Target ESP</dt><dd data-raw>21</dd></div><div><dt>Скинов в каталоге</dt><dd data-raw>396</dd></div></dl>
+  </section>
+
+  <section id="price">
+    <h2>Цена</h2>
+    <p class="under">Платишь один раз за срок, сам он не продлевается.</p>
+    <div class="plans"><a class="plan" href="/buy"><b>30 дней</b><span data-raw>50 ₴</span><small>Попробовать</small></a><a class="plan" href="/buy"><b>90 дней</b><span data-raw>100 ₴</span><small>Выгоднее на треть</small></a><a class="plan" href="/buy"><b>Навсегда</b><span data-raw>200 ₴</span><small>Один раз и насовсем</small></a></div>
   </section>
 
   <section id="start">
@@ -94,13 +103,13 @@
     <ol class="steps">
       <li><h3>Создай аккаунт</h3><p>Придумай логин, укажи почту и пароль.</p></li>
       <li><h3>Поставь лаунчер</h3><p>Если Windows покажет синее окно, нажми «Подробнее», потом «Выполнить в любом случае»: у установщика пока нет цифровой подписи.</p></li>
-      <li><h3>Войди и играй</h3><p>Введи логин и пароль в лаунчере, нажми «Играть». Остальное скачается само.</p></li>
+      <li><h3>Войди и играй</h3><p>Купи доступ на сайте, введи логин и пароль в лаунчере и нажми «Играть». Остальное скачается само.</p></li>
     </ol>
   </section>
 
   <section id="faq">
     <h2>Вопросы</h2>
-    <ul class="faq"><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zm0 9l8-4.500M12 12L4 7.500M12 12v9"/></svg></b><div><h3>Для какой версии Minecraft?</h3><p>Java Edition 1.21.11 на Fabric. Лаунчер сам поставит игру и загрузчик.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6"/></svg></b><div><h3>На чём работает?</h3><p>Windows 10 и 11. Java ставить не нужно, она уже внутри лаунчера.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></b><div><h3>Можно играть на серверах?</h3><p>Правила у каждого сервера свои. Перед игрой проверь, разрешены ли там визуальные моды.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></b><div><h3>Другие игроки увидят мою косметику?</h3><p>Да, все, кто тоже играет с PUZZI: крылья, плащ, шляпу, питомца и скин. Остальные увидят обычного игрока. Если не хочешь показывать, выключи это в моде.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></svg></b><div><h3>Это платно?</h3><p>Нет. Нужен только аккаунт.</p></div></li></ul>
+    <ul class="faq"><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zm0 9l8-4.500M12 12L4 7.500M12 12v9"/></svg></b><div><h3>Для какой версии Minecraft?</h3><p>Java Edition 1.21.11 на Fabric. Лаунчер сам поставит игру и загрузчик.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6"/></svg></b><div><h3>На чём работает?</h3><p>Windows 10 и 11. Java ставить не нужно, она уже внутри лаунчера.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></b><div><h3>Можно играть на серверах?</h3><p>Правила у каждого сервера свои. Перед игрой проверь, разрешены ли там визуальные моды.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></b><div><h3>Другие игроки увидят мою косметику?</h3><p>Да, все, кто тоже играет с PUZZI: крылья, плащ, шляпу, питомца и скин. Остальные увидят обычного игрока. Если не хочешь показывать, выключи это в моде.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></svg></b><div><h3>Это платно?</h3><p>Да: 50 ₴ за 30 дней, 100 ₴ за 90 дней или 200 ₴ навсегда. Без доступа лаунчер игру не запустит.</p></div></li></ul>
   </section>
 
   <section class="cta">
@@ -110,7 +119,7 @@
     <div class="row"><a class="btn" href="https://github.com/puzzi67/puzzi-visuals/raw/main/download/PUZZI-Launcher-Setup.exe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Скачать лаунчер</span></a><a class="btn out" href="/register" data-guest><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg><span>Создать аккаунт</span></a><a class="btn out" href="/account" data-user hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg><span>Мой аккаунт</span></a></div>
   </section>
   <footer><div class="brand"><img src="/icon.svg" alt="" width="26" height="26"><span data-raw>PUZZI Visuals</span></div>
-    <nav><a href="/#look">Эффекты</a><a href="/#start">Как начать</a><a href="/#faq">Вопросы</a><a href="/privacy">Какие данные мы храним</a><a href="https://github.com/puzzi67/puzzi-visuals" data-raw>GitHub</a></nav>
+    <nav><a href="/#look">Эффекты</a><a href="/skins">Каталог скинов</a><a href="/buy">Купить доступ</a><a href="/#start">Как начать</a><a href="/#faq">Вопросы</a><a href="/privacy">Какие данные мы храним</a><a href="https://github.com/puzzi67/puzzi-visuals" data-raw>GitHub</a></nav>
     <p>PUZZI Visuals не связан с Mojang и Microsoft.</p></footer>
 </main>
 
@@ -157,6 +166,13 @@
     <a class="btn" href="https://github.com/puzzi67/puzzi-visuals/raw/main/download/PUZZI-Launcher-Setup.exe">Скачать лаунчер</a>
     <button class="btn out" id="logout" type="button">Выйти</button>
   </div>
+  <div class="card">
+    <h2>Доступ к визуалам</h2>
+    <p class="till" id="accTill" data-raw></p>
+    <p class="sub" id="accSub"></p>
+    <a class="btn" href="/buy" id="accBuy"></a>
+    <a class="btn out" href="/admin" id="toAdmin" hidden>Открыть админку</a>
+  </div>
   <div class="card" id="skinCard">
     <h2>Скин в игре</h2>
     <p class="sub">Его видят все, кто играет с PUZZI Visuals, на любом сервере.</p>
@@ -166,6 +182,7 @@
     </div>
     <input id="skinFile" type="file" accept="image/png,.png" hidden>
     <button class="btn out" id="skinPick" type="button"></button>
+    <a class="btn out" href="/skins">Выбрать в каталоге</a>
     <form id="skinForm" novalidate>
       <div class="tabs" id="skinModel" role="group" aria-label="Толщина рук">
         <button type="button" data-slim="0">Обычные руки</button><button type="button" data-slim="1">Тонкие руки</button>
@@ -174,6 +191,10 @@
       <p class="error" role="alert" hidden></p>
       <button class="btn" type="submit">Сохранить скин</button>
     </form>
+    <div class="find" id="skinCmdBox" hidden>
+      <p>Чтобы скин увидели и те, у кого нет PUZZI, вставь команду в чат сервера. Работает там, где стоит плагин SkinsRestorer.</p>
+      <button class="btn out" id="skinCmd" type="button">Скопировать команду</button>
+    </div>
     <button class="quiet linkBtn" id="skinOff" type="button">Убрать скин</button>
   </div>
   <div class="card">
@@ -218,6 +239,61 @@
   </details>
 </main>
 
+<main id="skins" class="view page" hidden>
+  <h1>Каталог скинов</h1>
+  <p class="under">Нажми на скин, покрути его и поставь себе. Скачивать ничего не нужно.</p>
+  <div class="chips" id="catTabs" role="group" aria-label="Раздел каталога"><button type="button" data-c="" aria-pressed="false">Все</button><button type="button" data-c="boys" aria-pressed="false">Парни</button><button type="button" data-c="girls" aria-pressed="false">Девушки</button><button type="button" data-c="animals" aria-pressed="false">Животные</button><button type="button" data-c="fantasy" aria-pressed="false">Фэнтези</button><button type="button" data-c="space" aria-pressed="false">Космос</button><button type="button" data-c="elements" aria-pressed="false">Стихии</button><button type="button" data-c="heroes" aria-pressed="false">Герои</button><button type="button" data-c="holidays" aria-pressed="false">Праздники</button></div>
+  <p class="sub" id="catNote">Загружаю каталог…</p>
+  <div id="catGrid"></div>
+</main>
+<dialog id="skinDlg" aria-labelledby="dlgName">
+  <button type="button" id="dlgClose" aria-label="Закрыть"></button>
+  <canvas id="dlgView" width="560" height="760" role="img" aria-label="Скин, который можно покрутить"></canvas>
+  <h2 id="dlgName"></h2>
+  <button class="btn" id="dlgWear" type="button">Поставить себе</button>
+  <button class="btn out" id="dlgCmd" type="button">Скопировать команду для сервера</button>
+  <a class="quiet" id="dlgSave" href="/cat/0.png" download target="_self">Скачать PNG</a>
+</dialog>
+
+<main id="buy" class="view narrow buy" hidden>
+  <div class="card">
+    <h1>Доступ к PUZZI Visuals</h1>
+    <p class="sub">Лаунчер, все визуалы и обновления. Сам срок не продлевается.</p>
+    <p class="till" id="buyNow" data-raw hidden></p>
+    <div id="buyBox"></div>
+  </div>
+</main>
+
+<main id="admin" class="view page adm" hidden>
+  <h1>Админка</h1>
+  <p class="under" id="adStats" data-raw></p>
+  <section class="card">
+    <h2>Ждут проверки</h2>
+    <p class="sub" id="adNotify"></p>
+    <p id="adNone">Новых оплат нет.</p>
+    <ul class="rows" id="adWait"></ul>
+  </section>
+  <section class="card">
+    <h2>Выдать доступ</h2>
+    <form id="adFindForm" role="search"><label><span>Логин, ник или почта</span><input id="adFind" type="search" autocomplete="off" spellcheck="false" maxlength="100"></label></form>
+    <p id="adEmpty" hidden>Никого не нашли. Человек должен сначала создать аккаунт на сайте.</p>
+    <ul class="rows" id="adPeople"></ul>
+  </section>
+  <section class="card">
+    <h2>Куда платить</h2>
+    <p class="sub">Пустое поле выключает этот способ оплаты.</p>
+    <form id="payForm" novalidate>
+      <label><span>Номер карты или IBAN</span><input name="card" autocomplete="off" inputmode="text" maxlength="40"></label>
+      <label><span>Имя получателя</span><input name="holder" autocomplete="off" maxlength="80"><small>Как его видит банк, чтобы человек не ошибся.</small></label>
+      <label><span>Адрес кошелька TON</span><input name="ton" autocomplete="off" spellcheck="false" maxlength="60"></label>
+      <label><span>Сколько гривен стоит 1 TON</span><input name="rate" autocomplete="off" inputmode="decimal" maxlength="12"><small>По этому курсу сайт посчитает сумму в TON. Обновляй его время от времени.</small></label>
+      <p class="error" role="alert" hidden></p>
+      <button class="btn" type="submit">Сохранить реквизиты</button>
+    </form>
+  </section>
+  <details class="card" id="adOldBox"><summary>Прошлые оплаты</summary><ul class="rows" id="adOld"></ul></details>
+</main>
+
 <main id="saved" class="view narrow" hidden>
   <div class="card">
     <h1>Сохрани код</h1>
@@ -235,6 +311,7 @@
     <ul>
       <li>Логин, почта, дата регистрации и дата согласия.</li>
       <li>Пароль и код восстановления только в виде хеша: прочитать их не может никто, даже мы.</li>
+      <li>Срок доступа и заявки на оплату: что купил, сумма, код и дата. Номер твоей карты мы не видим и не храним.</li>
       <li>Номер чата Telegram, если ты сам привязал бота.</li>
       <li>Скин и ник в игре, если ты поставил скин. Скин виден всем, кто играет с PUZZI Visuals.</li>
       <li>Пока ты играешь на сервере с модом: ник в виде хеша и надетая косметика. Стираются через пару минут после выхода.</li>
@@ -244,7 +321,7 @@
     <h2>Зачем</h2>
     <p>Чтобы пускать тебя в аккаунт и помочь вернуть его, если забудешь пароль. Рекламу не шлём и данные не продаём.</p>
     <h2>Кто ещё их видит</h2>
-    <p>Сайт работает на серверах Cloudflare, она же проверяет, что ты не робот. Письма отправляет Brevo, коды в Telegram отправляет Telegram.</p>
+    <p>Сайт работает на серверах Cloudflare, она же проверяет, что ты не робот. Владелец PUZZI видит логин, ник, почту и оплаты, чтобы выдать доступ. Письма отправляет Brevo, коды в Telegram отправляет Telegram.</p>
     <h2>Как удалить</h2>
     <p>Открой аккаунт и нажми «Удалить аккаунт»: всё, что с ним связано, сотрётся сразу.</p>
   </div>
