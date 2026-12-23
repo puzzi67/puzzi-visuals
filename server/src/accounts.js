@@ -36,6 +36,9 @@ const WRONG = err(401, "Неверный логин или пароль");
 const LATE = err(400, "Ссылка устарела или уже использована. Запроси новую.");
 const MAIL_DAY = 250; // у бесплатного Brevo 300 писем в день, оставляем запас
 
+/** ник в игре: указанный или логин (в игре ник не длиннее 16) */
+const playNick = (u) => u.nick ?? u.login.slice(0, 16);
+
 export class Accounts extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -51,6 +54,12 @@ export class Accounts extends DurableObject {
       this.sql.exec("ALTER TABLE users ADD COLUMN tg INTEGER");
       this.sql.exec("ALTER TABLE users ADD COLUMN agreed INTEGER");
     }
+    if (!cols.includes("nick")) {
+      this.sql.exec("ALTER TABLE users ADD COLUMN nick TEXT"); // ник в игре, если он не совпадает с логином
+      this.sql.exec("ALTER TABLE users ADD COLUMN skin TEXT"); // хеш картинки; сама она лежит в Room
+      this.sql.exec("ALTER TABLE users ADD COLUMN slim INTEGER NOT NULL DEFAULT 0");
+    }
+    this.sql.exec("CREATE INDEX IF NOT EXISTS users_nick ON users (lower(nick))");
     this.sql.exec("CREATE INDEX IF NOT EXISTS users_email ON users (email)");
     // одноразовые ссылки и коды: verify — подтвердить почту, reset — сброс по ссылке, tg — привязка бота, tgcode и mailcode — код от бота и из письма
     this.sql.exec("CREATE TABLE IF NOT EXISTS once (h TEXT PRIMARY KEY, uid INTEGER NOT NULL, kind TEXT NOT NULL, data TEXT, tries INTEGER NOT NULL DEFAULT 0, till INTEGER NOT NULL) WITHOUT ROWID");
@@ -160,7 +169,7 @@ export class Accounts extends DurableObject {
   async me(token) {
     const u = await this.who(token);
     if (!u) return err(401, "Нужно войти");
-    return { status: 200, login: u.login, created: u.created, email: u.email, verified: !!u.verified, telegram: u.tg != null, launchers: this.one("SELECT COUNT(*) AS n FROM sessions WHERE uid = ? AND kind = 'launcher'", u.id).n };
+    return { status: 200, login: u.login, created: u.created, email: u.email, verified: !!u.verified, telegram: u.tg != null, nick: playNick(u), skin: u.skin, slim: !!u.slim, launchers: this.one("SELECT COUNT(*) AS n FROM sessions WHERE uid = ? AND kind = 'launcher'", u.id).n };
   }
 
   async logout(token) {
@@ -209,9 +218,40 @@ export class Accounts extends DurableObject {
   async remove({ token, password }) {
     const c = await this.confirm(token, password);
     if (!c.u) return c;
+    await this.room().dropSkin(c.u.id);
     this.sql.exec("DELETE FROM sessions WHERE uid = ?", c.u.id);
     this.sql.exec("DELETE FROM once WHERE uid = ?", c.u.id);
     this.sql.exec("DELETE FROM users WHERE id = ?", c.u.id);
+    return { status: 200 };
+  }
+
+  // ---------- скин ----------
+  room() { return this.env.ROOM.get(this.env.ROOM.idFromName("all")); }
+
+  /** картинка, модель и ник, на котором скин виден в игре; что не прислали, остаётся прежним */
+  async setSkin({ token, png, slim, nick }) {
+    const u = await this.who(token);
+    if (!u) return err(401, "Нужно войти");
+    const lim = this.hit("skin:" + u.id, 40, HOUR);
+    if (lim) return lim;
+    const hash = png ? hex(await crypto.subtle.digest("SHA-256", png)).slice(0, 40) : u.skin, name = nick ?? playNick(u), thin = slim ?? !!u.slim;
+    // чужой логин занять нельзя, чужой ник — тоже, пока им пользуется другой аккаунт
+    const lc = name.toLowerCase();
+    if (lc !== u.lc && this.one("SELECT 1 AS x FROM users WHERE id != ? AND (lc = ? OR lower(nick) = ?)", u.id, lc, lc)) return { ...err(409, "Этот ник занят другим аккаунтом"), field: "nick" };
+    this.sql.exec("UPDATE users SET nick = ?, skin = ?, slim = ? WHERE id = ?", name, hash, thin ? 1 : 0, u.id);
+    if (lc === u.lc) for (const o of this.sql.exec("SELECT id FROM users WHERE id != ? AND lower(nick) = ?", u.id, lc).toArray()) {
+      this.sql.exec("UPDATE users SET nick = NULL WHERE id = ?", o.id); // логин важнее: ник возвращается хозяину
+      await this.room().dropSkin(o.id);
+      this.sql.exec("UPDATE users SET skin = NULL WHERE id = ?", o.id);
+    }
+    if (hash) await this.room().putSkin(u.id, (await sha("puzzi:" + name)).slice(0, 32), hash + (thin ? "s" : "w"), png ?? null);
+    return { status: 200, nick: name, skin: hash, slim: thin };
+  }
+  async skinOff({ token }) {
+    const u = await this.who(token);
+    if (!u) return err(401, "Нужно войти");
+    await this.room().dropSkin(u.id);
+    this.sql.exec("UPDATE users SET skin = NULL WHERE id = ?", u.id);
     return { status: 200 };
   }
 

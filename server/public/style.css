@@ -128,6 +128,14 @@ body.inner::before{content:"";position:fixed;inset:-40px;z-index:-1;background:l
 .find[hidden]{display:none}
 .find p{margin:0}
 .find a{justify-self:start;color:var(--txt);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.skin{position:relative;display:grid;place-items:center;min-height:290px;border:1px solid var(--line);border-radius:16px;background:#0c0c0d}
+.skin.over{border-color:var(--txt)}
+.skin canvas{width:200px;height:280px;cursor:grab;touch-action:pan-y}
+.skin canvas:active{cursor:grabbing}
+.skin p{position:absolute;max-width:17em;text-align:center;font-size:15px;color:var(--sub)}
+.skin [hidden]{display:none}
+#skinForm{display:grid;gap:16px}#skinForm[hidden]{display:none}
+.linkBtn{border:0;background:none;font-family:inherit;min-height:44px;cursor:pointer}
 label{display:grid;gap:7px;font-size:14px;color:#d0d2d8}
 input:not([type=checkbox]){width:100%;height:50px;padding:0 15px;border-radius:13px;border:1px solid #3b3b41;background:#0c0c0d;color:var(--txt);font:500 16px Text,sans-serif}
 input:not([type=checkbox]):focus{outline:2px solid var(--txt);outline-offset:0;border-color:transparent}

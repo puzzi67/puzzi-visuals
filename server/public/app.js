@@ -1,4 +1,5 @@
 import { t, lang, setLang, translate, put } from "./i18n.js";
+import { skinCanvas, looksSlim, drawSkin } from "./skin.js";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let user = null, conf = { captcha: null, mail: false, telegram: false };
 
@@ -95,6 +96,7 @@ function drawAccount() {
   $("#accLogin").textContent = user.login;
   const n = user.launchers ?? 0, d = new Date(user.created).toLocaleDateString({ ru: "ru-RU", uk: "uk-UA", en: "en-GB" }[lang()], { day: "numeric", month: "long", year: "numeric" }).replace(/ [гр]\.$/, "");
   $("#accInfo").textContent = `${t("Аккаунт создан:")} ${d}. ${n ? t("Устройств с лаунчером:") + " " + n : t("В лаунчер ещё не входил")}.`;
+  drawSkinCard();
   $("#mailNow").textContent = user.email ?? "";
   put($("#mailState"), !user.email ? "Почта не указана" : !conf.mail ? "" : user.verified ? "Подтверждена" : "Не подтверждена, проверь письма");
   $("#resend").hidden = !conf.mail || !user.email || user.verified;
@@ -103,6 +105,66 @@ function drawAccount() {
   put($("#tgState"), user.telegram ? "Привязан. Если забудешь пароль, бот пришлёт код." : "Привяжи, и бот пришлёт код, если забудешь пароль.");
   $("#tgLink").hidden = user.telegram; $("#tgOff").hidden = !user.telegram;
 }
+// ---------- скин ----------
+const skin = { tex: null, slim: false, file: null, shown: null, yaw: -0.5, held: false, on: false };
+async function drawSkinCard() {
+  const nick = $("#skinForm").elements.nick;
+  // пока человек выбирает новый скин, его правки не трогаем
+  if (!skin.file && document.activeElement !== nick) { nick.value = user.nick ?? ""; skin.slim = !!user.slim; }
+  skinUi();
+  if (skin.file || skin.shown === user.skin) return;
+  const want = skin.shown = user.skin;
+  skin.tex = null; skinUi();
+  if (!want) return;
+  const im = new Image();
+  im.src = `/skin/${want}.png`;
+  try { await im.decode(); } catch { if (skin.shown === want) skin.shown = null; return; }
+  if (skin.shown === want && !skin.file) { skin.tex = skinCanvas(im); skinUi(); }
+}
+function skinUi() {
+  const has = !!(skin.file || user?.skin);
+  put($("#skinPick"), has ? "Выбрать другой файл" : "Выбрать файл");
+  $("#skinPick").className = has ? "btn out" : "btn";
+  $("#skinForm").hidden = !has;
+  $("#skinOff").hidden = !user?.skin;
+  $("#skinNone").hidden = has;
+  $("#skinView").hidden = !skin.tex;
+  $$("#skinModel button").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.slim === "1") === skin.slim));
+  if (skin.tex && !skin.on) { skin.on = true; requestAnimationFrame(spin); }
+}
+let spun = 0;
+function spin(ms) {
+  if (!skin.tex || $("#account").hidden) { skin.on = false; return; }
+  if (!skin.held && spun && !matchMedia("(prefers-reduced-motion: reduce)").matches) skin.yaw += Math.min(50, ms - spun) * 0.0007;
+  spun = ms;
+  drawSkin($("#skinView"), skin.tex, skin.slim, skin.yaw);
+  requestAnimationFrame(spin);
+}
+async function pickSkin(f) {
+  if (!f) return;
+  $("#skinForm .error").hidden = true;
+  if (f.size > 32768) return toast("Файл слишком большой");
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  let im;
+  try { if (bytes[0] !== 137 || bytes[1] !== 80) throw 0; im = await createImageBitmap(new Blob([bytes], { type: "image/png" })); } catch { return toast("Это не картинка PNG"); }
+  const tex = skinCanvas(im);
+  if (!tex) return toast("Скин должен быть 64×64 или 64×32");
+  skin.file = btoa(String.fromCharCode(...bytes)); skin.tex = tex; skin.slim = im.height === 64 && looksSlim(tex); skin.yaw = -0.5;
+  skinUi();
+}
+{
+  const drop = $("#skinDrop"), cv = $("#skinView"), file = $("#skinFile");
+  $("#skinPick").onclick = () => file.click();
+  file.onchange = () => { pickSkin(file.files[0]); file.value = ""; };
+  addEventListener("dragover", (e) => { if (!$("#account").hidden) { e.preventDefault(); drop.classList.toggle("over", !!e.target.closest?.("#skinCard")); } });
+  addEventListener("drop", (e) => { if ($("#account").hidden) return; e.preventDefault(); drop.classList.remove("over"); if (e.target.closest?.("#skinCard")) pickSkin(e.dataTransfer.files[0]); });
+  document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) drop.classList.remove("over"); });
+  cv.onpointerdown = (e) => { skin.held = true; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = (e) => { if (skin.held) skin.yaw += e.movementX * 0.012; };
+  cv.onpointerup = cv.onpointercancel = () => { skin.held = false; };
+  $$("#skinModel button").forEach((b) => (b.onclick = () => { skin.slim = b.dataset.slim === "1"; skinUi(); }));
+}
+const skinClean = () => { skin.file = null; $("#skinForm").elements.nick.blur(); };
 async function refresh() { const r = await call("/api/me"); if (r.ok || r.status === 401) user = r.ok ? r : null; }
 async function confirmMail() {
   const key = location.hash.slice(1);
@@ -138,7 +200,7 @@ document.addEventListener("click", (e) => {
   if (!$("#saved").hidden) return; // код показываем один раз: случайный клик по шапке не должен его убрать
   go(a.pathname + a.hash);
 });
-$$(".tabs button").forEach((b) => (b.onclick = () => { way = b.dataset.by; codeSent = false; route(); }));
+$$(".tabs [data-by]").forEach((b) => (b.onclick = () => { way = b.dataset.by; codeSent = false; route(); }));
 const drawLang = () => $$("#lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang()));
 $$("#lang button").forEach((b) => (b.onclick = () => { setLang(b.dataset.lang); translate(); drawLang(); if ($("#saved").hidden && $("#note").hidden) route(); }));
 drawLang();
@@ -238,14 +300,20 @@ bind(F, () => FORMS[page() === "/recover" ? "/forgot" : page()]().api, async (r,
   if (p !== "/login") toast("Пароль сохранён");
 }, () => ({ by: by(), captcha: human || undefined, key: page() === "/reset" ? secret : undefined, consent: page() === "/register" ? F.elements.consent.checked : undefined }));
 
+bind($("#skinForm"), "/api/skin", async (r) => { skinClean(); skin.shown = r.skin; await refresh(); route(); toast("Скин сохранён, в игре появится за минуту"); }, () => ({ png: skin.file ?? undefined, slim: skin.slim }));
+$("#skinOff").onclick = async () => {
+  const r = await call("/api/skin/off", {});
+  if (!r.ok) return toast(r.error);
+  skinClean(); await refresh(); route(); toast("Скин убран");
+};
 bind($("#passForm"), "/api/password", async () => { $("#passForm").reset(); $("#passForm").parentElement.open = false; await refresh(); route(); toast("Пароль сохранён"); });
 bind($("#mailForm"), "/api/email", async () => { $("#mailForm").reset(); $("#mailForm").parentElement.open = false; await refresh(); route(); toast(conf.mail && !user?.verified ? "Письмо отправлено" : "Почта сохранена"); });
-bind($("#delForm"), "/api/delete", () => { $("#delForm").reset(); user = null; go("/", true); toast("Аккаунт удалён"); });
+bind($("#delForm"), "/api/delete", () => { $("#delForm").reset(); user = null; skin.file = null; go("/", true); toast("Аккаунт удалён"); });
 $("#logout").onclick = $("#menuOut").onclick = async () => {
   menu(false);
   const r = await call("/api/logout", {});
   if (!r.ok) return toast(r.error);
-  user = null; go("/", true);
+  user = null; skin.file = null; go("/", true);
 };
 $("#resend").onclick = async (e) => {
   e.target.disabled = true;

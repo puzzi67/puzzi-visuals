@@ -145,6 +145,25 @@
     <a class="btn" href="https://github.com/puzzi67/puzzi-visuals/raw/main/download/PUZZI-Launcher-Setup.exe">Скачать лаунчер</a>
     <button class="btn out" id="logout" type="button">Выйти</button>
   </div>
+  <div class="card" id="skinCard">
+    <h2>Скин в игре</h2>
+    <p class="sub">Его видят все, кто играет с PUZZI Visuals, на любом сервере.</p>
+    <div class="skin" id="skinDrop">
+      <canvas id="skinView" width="400" height="560" role="img" aria-label="Как скин выглядит в игре"></canvas>
+      <p id="skinNone">Перетащи сюда файл PNG 64×64 или выбери его кнопкой ниже.</p>
+    </div>
+    <input id="skinFile" type="file" accept="image/png,.png" hidden>
+    <button class="btn out" id="skinPick" type="button"></button>
+    <form id="skinForm" novalidate>
+      <div class="tabs" id="skinModel" role="group" aria-label="Толщина рук">
+        <button type="button" data-slim="0">Обычные руки</button><button type="button" data-slim="1">Тонкие руки</button>
+      </div>
+      <label><span>Ник в игре</span><input name="nick" maxlength="16" autocomplete="off" spellcheck="false"><small>Точно такой, как в лаунчере, вместе с большими буквами.</small></label>
+      <p class="error" role="alert" hidden></p>
+      <button class="btn" type="submit">Сохранить скин</button>
+    </form>
+    <button class="quiet linkBtn" id="skinOff" type="button">Убрать скин</button>
+  </div>
   <div class="card">
     <h2>Почта</h2>
     <p class="sub"><span id="mailNow" data-raw></span> <b id="mailState"></b></p>
@@ -205,6 +224,7 @@
       <li>Логин, почта, дата регистрации и дата согласия.</li>
       <li>Пароль и код восстановления только в виде хеша: прочитать их не может никто, даже мы.</li>
       <li>Номер чата Telegram, если ты сам привязал бота.</li>
+      <li>Скин и ник в игре, если ты поставил скин. Скин виден всем, кто играет с PUZZI Visuals.</li>
       <li>Входы: где вошёл (сайт или лаунчер) и когда был последний раз. Через 90 дней без активности вход удаляется.</li>
       <li>Счётчик попыток входа с твоего адреса в интернете. Сам адрес хранится в виде хеша, до двух суток.</li>
     </ul>

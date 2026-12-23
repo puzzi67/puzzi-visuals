@@ -1,4 +1,5 @@
 import { deliver, tgOn, tgName, tgUpdate } from "./notify.js";
+import { cleanSkin } from "./skin.js";
 
 // HTTP-обёртка над аккаунтами. Сайт входит через HttpOnly-cookie, лаунчер — через заголовок Authorization.
 const COOKIE = "__Host-puzzi", MAX_BODY = 6144;
@@ -30,6 +31,8 @@ const routes = {
   "/api/telegram/off": { need: [], run: (a, d) => a.tgOff(d) },
   "/api/password": { need: ["password", "next"], run: (a, d) => a.change(d) },
   "/api/delete": { need: ["password"], run: (a, d) => a.remove(d), out: true },
+  "/api/skin": { need: [], max: 48_000, skin: true, run: (a, d) => a.setSkin(d) },
+  "/api/skin/off": { need: [], run: (a, d) => a.skinOff(d) },
   "/api/logout": { need: [], run: (a, d) => a.logout(d.token), out: true },
 };
 const captchaOn = (env) => !!(env.TURNSTILE_SITEKEY && env.TURNSTILE_SECRET);
@@ -80,10 +83,11 @@ export async function api(req, env, path, ctx) {
   if (!(req.headers.get("content-type") ?? "").startsWith("application/json")) return reply(415, { error: "Нужен JSON" });
 
   let d;
+  const max = route.max ?? MAX_BODY;
   try {
-    if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return reply(413, { error: "Слишком большой запрос" });
+    if (Number(req.headers.get("content-length") ?? 0) > max) return reply(413, { error: "Слишком большой запрос" });
     const s = await req.text();
-    if (s.length > MAX_BODY) return reply(413, { error: "Слишком большой запрос" });
+    if (s.length > max) return reply(413, { error: "Слишком большой запрос" });
     d = JSON.parse(s);
   } catch { return reply(400, { error: "Плохой запрос" }); }
   const kind = d?.client === "launcher" ? "launcher" : "web", arg = { token, kind, ip: await ipKey(req) };
@@ -94,6 +98,17 @@ export async function api(req, env, path, ctx) {
     const e = checks[f](d[f]);
     if (e) return reply(400, { error: e, field: f });
     arg[f] = d[f];
+  }
+  if (route.skin) {
+    if (!token) return reply(401, { error: "Нужно войти" });
+    if (d?.nick !== undefined && !(typeof d.nick === "string" && /^[A-Za-z0-9_]{3,16}$/.test(d.nick))) return reply(400, { error: "Ник: от 3 до 16 символов, только A-Z, 0-9 и _", field: "nick" });
+    if (d?.slim !== undefined && typeof d.slim !== "boolean") return reply(400, { error: "Плохой запрос" });
+    Object.assign(arg, { nick: d?.nick, slim: d?.slim });
+    if (d?.png !== undefined) {
+      const c = await cleanSkin(d.png);
+      if (c.error) return reply(400, { error: c.error, field: "png" });
+      arg.png = c.png;
+    }
   }
   if (route.consent && d.consent !== true) return reply(400, { error: "Нужно согласие на обработку данных", field: "consent" });
   if (route.human && !(await human(env, d.captcha, req))) return reply(400, { error: "Подтверди, что ты не робот", field: "captcha" });
