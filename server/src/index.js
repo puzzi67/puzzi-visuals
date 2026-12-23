@@ -5,15 +5,19 @@ export { Accounts } from "./accounts.js";
 // Кто сейчас играет с PUZZI. Мод раз в 30 секунд шлёт {me, q}: свой хеш и хеши игроков из таба,
 // в ответ получает {on}: кто из q тоже с PUZZI. Без отметки игрок забывается через 90 секунд.
 // Ещё в ответе {skins}: хеш ника → картинка и модель, для всех из q, у кого на сайте есть скин.
+// {looks} — какая косметика надета на тех, кто сейчас с PUZZI (мод шлёт свою строкой look).
 // me: null — просто спросить скины, не отмечаясь (так мод делает в одиночной игре).
 // Список лежит и в хранилище: через ~10 секунд тишины Cloudflare выгружает объект из памяти.
 const TTL = 90_000, SAVE = 45_000, MAX_Q = 200, MAX_ONLINE = 50_000, MAX_BODY = 16_384;
 const ok = (h) => typeof h === "string" && /^[0-9a-f]{32}$/.test(h);
+// Crown|None|Robot|PUZZI|9CC8FF: шапка, спина, питомец, плащ, цвет крыльев (R в конце — радуга)
+const wear = (s) => (typeof s === "string" && s.length <= 120 && /^([A-Za-z0-9 '-]{1,24}\|){4}[0-9A-F]{6}R?$/.test(s) ? s : null);
 const bad = (status) => Response.json({ on: [] }, { status });
 
 export class Room extends DurableObject {
   seen = new Map(); // хеш → последняя отметка
   saved = new Map(); // хеш → отметка, записанная в хранилище
+  looks = new Map(); // хеш → надетая косметика
   skins = new Map(); // хеш ника → «хеш картинки» + s (тонкие руки) или w
   swept = Date.now();
 
@@ -21,7 +25,8 @@ export class Room extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS seen (h TEXT PRIMARY KEY, t INTEGER NOT NULL) WITHOUT ROWID");
-    for (const { h, t } of this.sql.exec("SELECT h, t FROM seen")) { this.seen.set(h, t); this.saved.set(h, t); }
+    if (!this.sql.exec("SELECT 1 FROM pragma_table_info('seen') WHERE name = 'look'").toArray().length) this.sql.exec("ALTER TABLE seen ADD COLUMN look TEXT");
+    for (const { h, t, look } of this.sql.exec("SELECT h, t, look FROM seen")) { this.seen.set(h, t); this.saved.set(h, t); if (look) this.looks.set(h, look); }
     this.sql.exec("CREATE TABLE IF NOT EXISTS skins (uid INTEGER PRIMARY KEY, nick TEXT NOT NULL UNIQUE, tag TEXT NOT NULL, png BLOB NOT NULL)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS skins_tag ON skins (tag)");
     for (const { nick, tag } of this.sql.exec("SELECT nick, tag FROM skins")) this.skins.set(nick, tag);
@@ -47,26 +52,31 @@ export class Room extends DurableObject {
     this.swept = now;
     for (const [h, t] of this.seen) if (now - t > TTL) {
       this.seen.delete(h);
+      this.looks.delete(h);
       if (this.saved.delete(h)) this.sql.exec("DELETE FROM seen WHERE h = ?", h);
     }
   }
 
-  async ask(me, q) {
+  async ask(me, q, look) {
     const now = Date.now();
     if (now - this.swept > 10_000) this.sweep(now);
     const skins = {};
     for (const h of q) { const s = this.skins.get(h); if (s) skins[h] = s; }
-    if (me === null) return { on: [], skins };
+    if (me === null) return { on: [], skins, looks: {} };
     if (this.seen.has(me) || this.seen.size < MAX_ONLINE) {
       this.seen.set(me, now);
       // пишем через раз: на бесплатном тарифе записи считаются
-      if (now - (this.saved.get(me) ?? 0) > SAVE) {
+      const other = (this.looks.get(me) ?? null) !== look;
+      if (look) this.looks.set(me, look); else this.looks.delete(me);
+      if (other || now - (this.saved.get(me) ?? 0) > SAVE) {
         this.saved.set(me, now);
-        this.sql.exec("INSERT INTO seen (h, t) VALUES (?, ?) ON CONFLICT (h) DO UPDATE SET t = excluded.t", me, now);
+        this.sql.exec("INSERT INTO seen (h, t, look) VALUES (?, ?, ?) ON CONFLICT (h) DO UPDATE SET t = excluded.t, look = excluded.look", me, now, look);
       }
     }
     if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(now + TTL + 30_000);
-    return { on: q.filter((h) => now - (this.seen.get(h) ?? 0) <= TTL), skins };
+    const on = q.filter((h) => now - (this.seen.get(h) ?? 0) <= TTL), looks = {};
+    for (const h of on) { const l = this.looks.get(h); if (l) looks[h] = l; }
+    return { on, skins, looks };
   }
 
   // уборка, когда все вышли и запросов больше нет
@@ -95,6 +105,6 @@ export default {
       d = JSON.parse(s);
     } catch { return bad(400); }
     if ((d?.me !== null && !ok(d?.me)) || !Array.isArray(d.q)) return bad(400);
-    return Response.json(await room.ask(d.me, d.q.slice(0, MAX_Q).filter(ok)));
+    return Response.json(await room.ask(d.me, d.q.slice(0, MAX_Q).filter(ok), wear(d.look)));
   },
 };

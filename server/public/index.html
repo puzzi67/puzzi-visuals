@@ -5,11 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PUZZI Visuals</title>
 <meta name="description" content="Визуалы для Minecraft 1.21.11 и лаунчер PUZZI: эффекты, косметика, интерфейс.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PUZZI">
+<meta property="og:title" content="PUZZI Visuals">
+<meta property="og:description" content="Эффекты, косметика и свой скин для Minecraft 1.21.11. Лаунчер ставит всё сам.">
+<meta property="og:image" content="https://puzzi-visuals.puzzi-client.workers.dev/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="icon" href="/icon.svg">
 <link rel="preload" href="/font/title2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="/app.js">
 <link rel="modulepreload" href="/i18n.js">
+<link rel="modulepreload" href="/skin.js">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -66,6 +75,9 @@
       <article><div><h3>Эффекты на цели</h3><p>Вихрь, кольца, молнии, мечи, руны и ещё десять стилей Target ESP.</p></div><img src="/img/vortex.webp" alt="Голубой вихрь вокруг цели" loading="lazy" width="900" height="733"></article>
       <article><div><h3>Неоновый контур</h3><p>Светится вокруг игроков и мобов, а при ударе меняет цвет.</p></div><img src="/img/neon.webp" alt="Фиолетовый неоновый контур вокруг мобов ночью" loading="lazy" width="1000" height="600"></article>
       <article><div><h3>Своё меню игры</h3><p>Главное меню, миры, серверы и пауза в одном стиле.</p></div><img src="/img/menu.webp" alt="Главное меню с часами на фоне заката" loading="lazy" width="1280" height="719"></article>
+      <article class="big try" id="tryCard"><div><h3>Свой скин</h3><p>Поставь его на сайте или в лаунчере, и его увидят все, кто играет с PUZZI.</p>
+        <div class="row"><a class="btn" href="/account" id="trySet">Поставить скин</a><button class="btn out" type="button" id="tryPick">Примерить свой PNG</button></div><input id="tryFile" type="file" accept="image/png,.png" hidden></div>
+        <canvas id="tryView" width="560" height="760" role="img" aria-label="Скин, который можно покрутить"></canvas></article>
       <article class="big text"><div><h3>Конфиги</h3><p>Сохрани настройки и отправь другу кодом. Он вставит код, и у него будет так же.</p></div></article>
     </div>
   </section>
@@ -74,7 +86,7 @@
     <h2>Один и тот же мир</h2>
     <p class="under">Потяни ползунок: слева с PUZZI, справа обычный Minecraft.</p>
     <div class="ba" id="ba"><img src="/img/before.webp" alt="Обычный Minecraft" loading="lazy" width="1280" height="720"><img class="top" src="/img/after.webp" alt="Тот же вид с PUZZI Visuals" loading="lazy" width="1280" height="720"><i></i><input type="range" min="0" max="100" value="62" step="0.1" aria-label="Сравнить с PUZZI и без"></div>
-    <dl class="stats"><div><dt>Функций в моде</dt><dd data-raw>54</dd></div><div><dt>Предметов косметики</dt><dd data-raw>65</dd></div><div><dt>Стилей Target ESP</dt><dd data-raw>15</dd></div><div><dt>Цена</dt><dd>Бесплатно</dd></div></dl>
+    <dl class="stats"><div><dt>Функций в моде</dt><dd data-raw>55</dd></div><div><dt>Предметов косметики</dt><dd data-raw>65</dd></div><div><dt>Стилей Target ESP</dt><dd data-raw>15</dd></div><div><dt>Цена</dt><dd>Бесплатно</dd></div></dl>
   </section>
 
   <section id="start">
@@ -88,7 +100,7 @@
 
   <section id="faq">
     <h2>Вопросы</h2>
-    <ul class="faq"><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zm0 9l8-4.500M12 12L4 7.500M12 12v9"/></svg></b><div><h3>Для какой версии Minecraft?</h3><p>Java Edition 1.21.11 на Fabric. Лаунчер сам поставит игру и загрузчик.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6"/></svg></b><div><h3>На чём работает?</h3><p>Windows 10 и 11. Java ставить не нужно, она уже внутри лаунчера.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></b><div><h3>Можно играть на серверах?</h3><p>Правила у каждого сервера свои. Перед игрой проверь, разрешены ли там визуальные моды.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></b><div><h3>Другие игроки увидят мою косметику?</h3><p>Нет, её видишь только ты. Но те, кто тоже играет с PUZZI, увидят пазл возле твоего ника.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></svg></b><div><h3>Это платно?</h3><p>Нет. Нужен только аккаунт.</p></div></li></ul>
+    <ul class="faq"><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zm0 9l8-4.500M12 12L4 7.500M12 12v9"/></svg></b><div><h3>Для какой версии Minecraft?</h3><p>Java Edition 1.21.11 на Fabric. Лаунчер сам поставит игру и загрузчик.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6"/></svg></b><div><h3>На чём работает?</h3><p>Windows 10 и 11. Java ставить не нужно, она уже внутри лаунчера.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></b><div><h3>Можно играть на серверах?</h3><p>Правила у каждого сервера свои. Перед игрой проверь, разрешены ли там визуальные моды.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></b><div><h3>Другие игроки увидят мою косметику?</h3><p>Да, все, кто тоже играет с PUZZI: крылья, плащ, шляпу, питомца и скин. Остальные увидят обычного игрока. Если не хочешь показывать, выключи это в моде.</p></div></li><li><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></svg></b><div><h3>Это платно?</h3><p>Нет. Нужен только аккаунт.</p></div></li></ul>
   </section>
 
   <section class="cta">
@@ -225,6 +237,7 @@
       <li>Пароль и код восстановления только в виде хеша: прочитать их не может никто, даже мы.</li>
       <li>Номер чата Telegram, если ты сам привязал бота.</li>
       <li>Скин и ник в игре, если ты поставил скин. Скин виден всем, кто играет с PUZZI Visuals.</li>
+      <li>Пока ты играешь на сервере с модом: ник в виде хеша и надетая косметика. Стираются через пару минут после выхода.</li>
       <li>Входы: где вошёл (сайт или лаунчер) и когда был последний раз. Через 90 дней без активности вход удаляется.</li>
       <li>Счётчик попыток входа с твоего адреса в интернете. Сам адрес хранится в виде хеша, до двух суток.</li>
     </ul>

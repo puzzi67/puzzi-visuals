@@ -106,7 +106,36 @@ function drawAccount() {
   $("#tgLink").hidden = user.telegram; $("#tgOff").hidden = !user.telegram;
 }
 // ---------- скин ----------
-const skin = { tex: null, slim: false, file: null, shown: null, yaw: -0.5, held: false, on: false };
+/** крутящийся скин на canvas: сам вращается, мышью или пальцем поворачивается; seen — нужно ли сейчас рисовать */
+function viewer(cv, seen) {
+  const v = { tex: null, slim: false, yaw: -0.5 }, calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let on = false, held = false, last = 0;
+  const frame = (ms) => {
+    if (!v.tex || !seen()) { on = false; return; }
+    if (!held && last && !calm.matches) v.yaw += Math.min(50, ms - last) * 0.0007;
+    last = ms;
+    drawSkin(cv, v.tex, v.slim, v.yaw);
+    requestAnimationFrame(frame);
+  };
+  v.start = () => { if (!on && v.tex) { on = true; last = 0; requestAnimationFrame(frame); } };
+  cv.onpointerdown = (e) => { held = true; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = (e) => { if (held) v.yaw += e.movementX * 0.012; };
+  cv.onpointerup = cv.onpointercancel = () => { held = false; };
+  return v;
+}
+/** файл → { tex, slim, bytes }; об ошибке говорим сами и возвращаем null */
+async function readSkin(f) {
+  if (!f) return null;
+  if (f.size > 32768) return toast("Файл слишком большой"), null;
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  let im;
+  try { if (bytes[0] !== 137 || bytes[1] !== 80) throw 0; im = await createImageBitmap(new Blob([bytes], { type: "image/png" })); } catch { return toast("Это не картинка PNG"), null; }
+  const tex = skinCanvas(im);
+  if (!tex) return toast("Скин должен быть 64×64 или 64×32"), null;
+  return { tex, slim: im.height === 64 && looksSlim(tex), bytes };
+}
+const skin = Object.assign(viewer($("#skinView"), () => !$("#account").hidden), { file: null, shown: null });
+const takeSkin = (r) => Object.assign(skin, { file: btoa(String.fromCharCode(...r.bytes)), tex: r.tex, slim: r.slim, yaw: -0.5 });
 async function drawSkinCard() {
   const nick = $("#skinForm").elements.nick;
   // пока человек выбирает новый скин, его правки не трогаем
@@ -130,39 +159,41 @@ function skinUi() {
   $("#skinNone").hidden = has;
   $("#skinView").hidden = !skin.tex;
   $$("#skinModel button").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.slim === "1") === skin.slim));
-  if (skin.tex && !skin.on) { skin.on = true; requestAnimationFrame(spin); }
-}
-let spun = 0;
-function spin(ms) {
-  if (!skin.tex || $("#account").hidden) { skin.on = false; return; }
-  if (!skin.held && spun && !matchMedia("(prefers-reduced-motion: reduce)").matches) skin.yaw += Math.min(50, ms - spun) * 0.0007;
-  spun = ms;
-  drawSkin($("#skinView"), skin.tex, skin.slim, skin.yaw);
-  requestAnimationFrame(spin);
+  skin.start();
 }
 async function pickSkin(f) {
-  if (!f) return;
+  const r = await readSkin(f);
+  if (!r) return;
   $("#skinForm .error").hidden = true;
-  if (f.size > 32768) return toast("Файл слишком большой");
-  const bytes = new Uint8Array(await f.arrayBuffer());
-  let im;
-  try { if (bytes[0] !== 137 || bytes[1] !== 80) throw 0; im = await createImageBitmap(new Blob([bytes], { type: "image/png" })); } catch { return toast("Это не картинка PNG"); }
-  const tex = skinCanvas(im);
-  if (!tex) return toast("Скин должен быть 64×64 или 64×32");
-  skin.file = btoa(String.fromCharCode(...bytes)); skin.tex = tex; skin.slim = im.height === 64 && looksSlim(tex); skin.yaw = -0.5;
+  takeSkin(r);
   skinUi();
 }
 {
-  const drop = $("#skinDrop"), cv = $("#skinView"), file = $("#skinFile");
+  const drop = $("#skinDrop"), file = $("#skinFile");
   $("#skinPick").onclick = () => file.click();
   file.onchange = () => { pickSkin(file.files[0]); file.value = ""; };
   addEventListener("dragover", (e) => { if (!$("#account").hidden) { e.preventDefault(); drop.classList.toggle("over", !!e.target.closest?.("#skinCard")); } });
   addEventListener("drop", (e) => { if ($("#account").hidden) return; e.preventDefault(); drop.classList.remove("over"); if (e.target.closest?.("#skinCard")) pickSkin(e.dataTransfer.files[0]); });
   document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) drop.classList.remove("over"); });
-  cv.onpointerdown = (e) => { skin.held = true; cv.setPointerCapture(e.pointerId); };
-  cv.onpointermove = (e) => { if (skin.held) skin.yaw += e.movementX * 0.012; };
-  cv.onpointerup = cv.onpointercancel = () => { skin.held = false; };
   $$("#skinModel button").forEach((b) => (b.onclick = () => { skin.slim = b.dataset.slim === "1"; skinUi(); }));
+}
+// примерка на главной: файл остаётся в браузере, пока человек сам не сохранит его в аккаунте
+{
+  const card = $("#tryCard"), file = $("#tryFile");
+  let near = false;
+  const v = viewer($("#tryView"), () => near && !$("#home").hidden);
+  const wear = async (f) => { const r = await readSkin(f); if (!r) return; Object.assign(v, { tex: r.tex, slim: r.slim, yaw: -0.5 }); v.start(); takeSkin(r); };
+  new IntersectionObserver(async ([e]) => {
+    near = e.isIntersecting;
+    if (!near) return;
+    if (!v.tex) { const im = new Image(); im.src = "/img/skin.png"; try { await im.decode(); } catch { return; } v.tex ??= skinCanvas(im); }
+    v.start();
+  }, { rootMargin: "200px" }).observe(card);
+  $("#tryPick").onclick = () => file.click();
+  file.onchange = () => { wear(file.files[0]); file.value = ""; };
+  card.addEventListener("dragover", (e) => { e.preventDefault(); card.classList.add("over"); });
+  card.addEventListener("dragleave", (e) => { if (!card.contains(e.relatedTarget)) card.classList.remove("over"); });
+  card.addEventListener("drop", (e) => { e.preventDefault(); card.classList.remove("over"); wear(e.dataTransfer.files[0]); });
 }
 const skinClean = () => { skin.file = null; $("#skinForm").elements.nick.blur(); };
 async function refresh() { const r = await call("/api/me"); if (r.ok || r.status === 401) user = r.ok ? r : null; }

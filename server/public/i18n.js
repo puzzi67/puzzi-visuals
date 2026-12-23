@@ -9,7 +9,7 @@ const D = {
 
 "Создай аккаунт": ["Створи акаунт", "Create an account"], "Придумай логин, укажи почту и пароль.": ["Придумай логін, вкажи пошту та пароль.", "Pick a username, enter your email and a password."],
 "Поставь лаунчер": ["Встанови лаунчер", "Install the launcher"], 
-"Войди и играй": ["Увійди та грай", "Log in and play"], "Введи логин и пароль в лаунчере, нажми «Играть». Остальное скачается само.": ["Введи логін і пароль у лаунчері, натисни «Играть». Решта завантажиться сама.", "Enter your username and password in the launcher and press «Играть» (Play). The rest downloads by itself."],
+"Войди и играй": ["Увійди та грай", "Log in and play"], "Введи логин и пароль в лаунчере, нажми «Играть». Остальное скачается само.": ["Введи логін і пароль у лаунчері, натисни «Грати». Решта завантажиться сама.", "Enter your username and password in the launcher and press Play. The rest downloads by itself."],
 "PUZZI Visuals не связан с Mojang и Microsoft.": ["PUZZI Visuals не пов’язаний з Mojang і Microsoft.", "PUZZI Visuals is not affiliated with Mojang or Microsoft."],
 "Язык": ["Мова", "Language"], "Как вернуть доступ": ["Як повернути доступ", "How to get back in"], "Письмо": ["Лист", "Email"], "Код": ["Код", "Code"],
 "Логин или почта": ["Логін або пошта", "Username or email"], "Логин": ["Логін", "Username"], "От 3 до 20 символов: A-Z, 0-9 и _": ["Від 3 до 20 символів: A-Z, 0-9 і _", "3 to 20 characters: A-Z, 0-9 and _"],
@@ -90,6 +90,10 @@ const D = {
 "Пароль от аккаунта PUZZI": ["Пароль від акаунта PUZZI", "Your PUZZI account password"],
 "Письмо не отправилось. Попробуй позже.": ["Лист не надіслався. Спробуй пізніше.", "The email wasn't sent. Try again later."],
 // скин
+"Свой скин": ["Свій скін", "Your own skin"], "Поставь его на сайте или в лаунчере, и его увидят все, кто играет с PUZZI.": ["Постав його на сайті або в лаунчері, і його побачать усі, хто грає з PUZZI.", "Set it on the website or in the launcher and everyone who plays with PUZZI will see it."],
+"Поставить скин": ["Поставити скін", "Set a skin"], "Примерить свой PNG": ["Приміряти свій PNG", "Try on your PNG"], "Скин, который можно покрутить": ["Скін, який можна покрутити", "A skin you can spin"],
+"Пока ты играешь на сервере с модом: ник в виде хеша и надетая косметика. Стираются через пару минут после выхода.": ["Поки ти граєш на сервері з модом: нік у вигляді хешу та одягнена косметика. Стираються за кілька хвилин після виходу.", "While you play on a server with the mod: your nickname as a hash and the cosmetics you wear. Erased a few minutes after you leave."],
+"Да, все, кто тоже играет с PUZZI: крылья, плащ, шляпу, питомца и скин. Остальные увидят обычного игрока. Если не хочешь показывать, выключи это в моде.": ["Так, усі, хто теж грає з PUZZI: крила, плащ, капелюх, улюбленця і скін. Решта побачить звичайного гравця. Якщо не хочеш показувати, вимкни це в моді.", "Yes, everyone who also plays with PUZZI: wings, cape, hat, pet and skin. Others see a regular player. If you don't want to show it, turn it off in the mod."],
 "Скин в игре": ["Скін у грі", "In-game skin"], "Его видят все, кто играет с PUZZI Visuals, на любом сервере.": ["Його бачать усі, хто грає з PUZZI Visuals, на будь-якому сервері.", "Everyone who plays with PUZZI Visuals sees it, on any server."],
 "Как скин выглядит в игре": ["Як скін виглядає у грі", "How the skin looks in the game"], "Перетащи сюда файл PNG 64×64 или выбери его кнопкой ниже.": ["Перетягни сюди файл PNG 64×64 або вибери його кнопкою нижче.", "Drop a 64×64 PNG file here or pick one with the button below."],
 "Выбрать файл": ["Вибрати файл", "Choose a file"], "Выбрать другой файл": ["Вибрати інший файл", "Choose another file"], "Толщина рук": ["Товщина рук", "Arm width"], "Обычные руки": ["Звичайні руки", "Classic arms"], "Тонкие руки": ["Тонкі руки", "Slim arms"],

@@ -78,6 +78,10 @@ section>h2{font-size:clamp(27px,3.600vw,42px)}
 .cards .big>div:first-child{padding:28px}
 .cards .big>img{height:380px;object-position:0 50%;border-left:1px solid var(--line)}
 .cards .text{display:block}
+.try .row{margin-top:22px}
+.try canvas{justify-self:center;width:280px;height:380px;cursor:grab;touch-action:pan-y}
+.try canvas:active{cursor:grabbing}
+.try.over{border-color:var(--txt)}
 .cos{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 28px 28px;margin-top:auto}
 .cos img{display:block;width:100%;height:auto;aspect-ratio:1.300;object-fit:cover;border-radius:16px;background:#000}
 
@@ -173,7 +177,7 @@ details.card{display:block}
 #puzzle{order:-1;width:min(300px,74vw)}
 .hero h1{align-self:auto}
 .steps,.cards,.cards .big{grid-template-columns:1fr}
-.cards .big{display:flex}.cards .big>div:first-child{padding-bottom:0}.cards .big.text>div:first-child{padding-bottom:24px}
+.cards .big{display:flex}.cards .try canvas{align-self:center}.cards .big>div:first-child{padding-bottom:0}.cards .big.text>div:first-child{padding-bottom:24px}
 .cards .big>img{flex:none}
 .cards .big>img{height:auto;border:0}
 .stats{grid-template-columns:1fr 1fr}
